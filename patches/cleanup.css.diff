@@ -1,0 +1,497 @@
+--- a/static/css/cleanup.css
++++ b/static/css/cleanup.css
+@@ -5505,3 +5505,494 @@
+ tr:has([href*="office=OSEAC"]) {
+   display: none !important;
+ }
++
++
++/* ==========================================================================
++   Sidebar refinement (v2)
++   - Inset, slightly smaller pill buttons instead of full-width rows
++   - Clearer hierarchy: top-level items > grouped sub-items with a guide line
++   - Short dividers closing each open dropdown and above the footer links
++   Colours/theme variables are unchanged; this only adjusts size, spacing
++   and structure. Kept last in the file so it wins over earlier sidebar rules.
++   ========================================================================== */
++html.pts-beta .sidebar-navbar .main_nav {
++  --nav-inset: 0.65rem;
++  padding-bottom: 0.75rem;
++}
++
++/* Tighter vertical rhythm between rows */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child {
++  padding: 0 !important;
++  margin: 0 0 0.15rem;
++}
++
++/* Top-level buttons: inset, compact, rounded */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > a,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button {
++  width: calc(100% - (var(--nav-inset) * 2));
++  margin: 0 var(--nav-inset) !important;
++  min-height: 36px;
++  padding: 0.3rem 0.65rem;
++  column-gap: 0.6rem;
++  border-radius: 0.5rem;
++  font-size: 0.92rem;
++  font-weight: 500;
++  letter-spacing: 0.005em;
++  transition: background-color 0.18s, color 0.18s;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > i,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > i {
++  width: 1.25rem;
++  font-size: 0.95rem;
++  opacity: 0.85;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > span,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > span {
++  font-size: 0.92rem;
++}
++
++/* Dropdown parents: label left, chevron pushed to the far right of the pill */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button {
++  text-align: left;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > span {
++  flex: 1 1 auto;
++  justify-content: space-between;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > span > i {
++  font-size: 0.65rem !important;
++  opacity: 0.7 !important;
++  transition: transform 0.2s, opacity 0.2s;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button:hover > span > i,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button[aria-expanded="true"] > span > i {
++  opacity: 1 !important;
++}
++
++/* Active top-level item: soft pill, no heavy block */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.active > a,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.active > button {
++  font-weight: 600;
++}
++
++/* Left marker sits against the rail edge, centred on the button */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > a:before,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > button:before {
++  left: 0;
++  height: 1.2rem;
++  top: calc(18px);
++  transform: translateY(-50%);
++}
++
++/* ---- Sub-menus ---------------------------------------------------------- */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++  position: relative;
++  margin: 0.15rem calc(var(--nav-inset) + 0.3rem) 0 calc(var(--nav-inset) + 1.15rem);
++  padding: 0 0 0 0.45rem;
++  border-left: 1px solid var(--ui-line-strong);
++}
++/* Keep the sub-menu's own box (no margin collapsing), so its layout is the
++   same while opening (overflow hidden) and once open - no 2px jump at the end */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse.show,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++  display: flow-root;
++  margin-top: 0;
++}
++/* the gap above the first sub-item lives inside the list, so it opens and
++   closes with it instead of snapping at the end */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse > li.nav_link.child:first-child,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing > li.nav_link.child:first-child {
++  margin-top: 0.25rem;
++}
++/* Short divider closing an open dropdown */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse.show::after,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing::after {
++  content: "";
++  display: block;
++  height: 1px;
++  margin: 0.55rem 0 0 calc(-0.45rem - 1px);
++  width: calc(100% + 0.45rem + 1px);
++  background: var(--ui-line-strong);
++}
++
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child {
++  margin: 0 0 0.1rem;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child:first-of-type {
++  margin-top: 0.1rem;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > button {
++  margin: 0 !important;
++  min-height: 32px;
++  padding: 0.25rem 0.55rem;
++  column-gap: 0.5rem;
++  font-weight: 400;
++  border-radius: 0.4rem;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a > i {
++  width: 1rem;
++  font-size: 0.8rem;
++  opacity: 0.7;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a > span {
++  font-size: 0.86rem;
++  color: var(--ui-text-muted);
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a:hover > span,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a:focus-visible > span,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child.active > a > span {
++  color: var(--ui-accent);
++}
++/* The guide line replaces the per-item marker; active child gets a dot-bar on it */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a:before {
++  left: -0.45rem;
++  top: 50%;
++  height: 1rem;
++  width: 2px;
++  margin-left: -1px;
++}
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child.active > a {
++  background-color: var(--ui-accent-dim);
++}
++
++/* ---- Footer links ------------------------------------------------------- */
++html.pts-beta .sidebar-navbar .main_nav .nav_footer {
++  margin: 0.5rem 0 0;
++  padding: 0.75rem 0 0;
++  position: relative;
++}
++html.pts-beta .sidebar-navbar .main_nav .nav_footer::before {
++  content: "";
++  position: absolute;
++  top: 0;
++  left: var(--nav-inset);
++  right: var(--nav-inset);
++  height: 1px;
++  background: var(--ui-line-strong);
++}
++html.pts-beta .sidebar-navbar .main_nav .nav_footer li.nav_link > a {
++  font-weight: 400;
++}
++html.pts-beta .sidebar-navbar .main_nav .nav_footer li.nav_link > a > span {
++  color: var(--ui-text-muted);
++}
++html.pts-beta .sidebar-navbar .main_nav .nav_footer li.nav_link > a:hover > span,
++html.pts-beta .sidebar-navbar .main_nav .nav_footer li.nav_link.active > a > span {
++  color: var(--ui-accent);
++}
++
++/* Logo row: divider under the brand to separate it from the nav list */
++@media (min-width: 768px) {
++  html.pts-beta .sidebar-navbar .main_nav .nav_logo {
++    margin-bottom: 1.75rem !important;
++  }
++}
++
++/* ---- Collapsed desktop rail -------------------------------------------- */
++@media (min-width: 768px) {
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav {
++    --nav-inset: 0.6rem;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button {
++    justify-content: center;
++    padding-left: 0;
++    padding-right: 0;
++    column-gap: 0;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a > i,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button > i {
++    width: 100%;
++    font-size: 1.05rem;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a > span,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button > span {
++    flex: 0 0 0;
++    width: 0;
++    overflow: hidden;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > ul.collapse,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++    margin-left: var(--nav-inset);
++    margin-right: var(--nav-inset);
++    padding-left: 0;
++    border-left: 0;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link.child > a:before {
++    left: -0.6rem;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > ul.collapse.show::after {
++    margin-left: -1px;
++    width: calc(100% + 1px);
++  }
++}
++
++/* Breathing room between the brand row and the first button (mobile too) */
++html.pts-beta .sidebar-navbar .main_nav .nav_logo {
++  margin-bottom: 1.5rem !important;
++}
++@media (min-width: 768px) {
++  html.pts-beta .sidebar-navbar .main_nav .nav_logo {
++    margin-bottom: 1.75rem !important;
++  }
++}
++
++/* Sidebar collapse animation */
++html.pts-beta {
++  --nav-dur: 0.28s;
++  --nav-ease: cubic-bezier(0.4, 0, 0.2, 1);
++}
++@media (prefers-reduced-motion: reduce) {
++  html.pts-beta { --nav-dur: 0s; }
++}
++
++/* Sub-menu items fill their list (fixes off-centre icons, also when expanded) */
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a,
++html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > button {
++  width: 100%;
++}
++
++@media (min-width: 768px) {
++  /* One timing for everything that moves with the rail */
++  html.pts-beta .sidebar-navbar {
++    transition: width var(--nav-dur) var(--nav-ease);
++  }
++  html.pts-beta body#body-pd,
++  html.pts-beta body,
++  html.pts-beta header.header,
++  html.pts-beta #header.header {
++    transition: padding-left var(--nav-dur) var(--nav-ease);
++  }
++
++  /* Rows: icon stays left-aligned; only the padding moves */
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button {
++    justify-content: flex-start;
++    column-gap: 0.6rem;
++    transition: background-color 0.18s, color 0.18s,
++                padding-left var(--nav-dur) var(--nav-ease);
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > i,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > i {
++    text-align: center;
++    transition: font-size var(--nav-dur) var(--nav-ease);
++  }
++
++  /* Labels fade instead of snapping (fade in slightly after the rail opens) */
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > span,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > span {
++    white-space: nowrap;
++    opacity: 1;
++    transition: opacity 0.18s ease 0.1s;
++  }
++
++  /* Sub-menu list margins animate too (height kept in the list: without it
++     this rule replaced Bootstrap's open/close slide and dropdowns snapped) */
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++    transition: height var(--nav-dur) var(--nav-ease),
++                margin var(--nav-dur) var(--nav-ease),
++                padding var(--nav-dur) var(--nav-ease),
++                border-color var(--nav-dur) var(--nav-ease);
++  }
++
++  /* Logo row */
++  html.pts-beta .main_nav .nav_logo {
++    transition: padding-left var(--nav-dur) var(--nav-ease);
++  }
++  html.pts-beta .main_nav .nav_logo > a > span {
++    display: inline !important;
++    white-space: nowrap;
++    transition: opacity 0.18s ease 0.1s;
++  }
++
++  /* ---- Collapsed rail (6rem wide) --------------------------------------- */
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button {
++    justify-content: flex-start;
++    column-gap: 0.6rem;
++    padding-left: calc(3rem - 0.625rem - var(--nav-inset)); /* centres a 1.25rem icon */
++    padding-right: 0;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a > i,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button > i {
++    width: 1.25rem;
++    flex: 0 0 auto;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > a > span,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > button > span {
++    flex: 0 1 auto;
++    width: auto;
++    overflow: visible;
++    text-indent: 0 !important;
++    opacity: 0;
++    pointer-events: none;
++    transition: opacity 0.1s ease;
++  }
++
++  /* Sub-menu items in the collapsed rail */
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > ul.collapse,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++    margin-left: calc(var(--nav-inset) - 1px);
++    margin-right: var(--nav-inset);
++    padding-left: 0;
++    border-left: 1px solid transparent;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link.child > a,
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link.child > button {
++    column-gap: 0.5rem;
++    padding-left: calc(3rem - 0.5rem - var(--nav-inset)); /* centres a 1rem icon */
++    padding-right: 0;
++  }
++  html.pts-beta[data-nav="collapsed"] .sidebar-navbar .main_nav li.nav_link.child > a > i {
++    width: 1rem;
++  }
++
++  /* Logo: same left-aligned layout in both states, so the seal glides */
++  html.pts-beta[data-nav="collapsed"] .main_nav .nav_logo {
++    width: auto;
++    justify-content: flex-start;
++    padding: 0 0.7rem 0 calc(3rem - 23px) !important; /* centres the 46px seal */
++  }
++  html.pts-beta[data-nav="collapsed"] .main_nav .nav_logo > a {
++    justify-content: flex-start;
++  }
++  html.pts-beta[data-nav="collapsed"] .main_nav .nav_logo > a > span {
++    opacity: 0;
++    pointer-events: none;
++    transition: opacity 0.1s ease;
++  }
++}
++
++/* Request tiles: solid base under the coloured gradient, so the page
++   background no longer shows through the left side */
++html.pts-beta .cta-block.cta-block,
++html.pts-beta a.cta-block.cta-block {
++  background-color: var(--ui-bg-raised) !important;
++}
++
++/* Christmas mode gives cards an edge + shadow; .hero is only an invisible
++   wrapper around the tiles and leaderboard, so that left a faint empty frame */
++html.pts-beta.pts-beta[data-xmas="on"] .hero.hero {
++  box-shadow: none;
++}
++
++/* ==========================================================================
++   Mobile menu: full screen (below 768px)
++   Replaces the ~80% off-canvas drawer on phones with a full-screen menu
++   under the header (Menu / Close stays tappable). Desktop is not affected.
++   ========================================================================== */
++@media (max-width: 767.98px) {
++  /* Closed: in place but hidden, so it can fade/slide in */
++  html.pts-beta .sidebar-navbar {
++    left: 0;
++    width: 100%;
++    top: 3.75rem;
++    height: calc(100vh - 3.75rem);
++    height: calc(100dvh - 3.75rem);
++    overflow-x: hidden;
++    overflow-y: auto;
++    overscroll-behavior: contain;
++    -webkit-overflow-scrolling: touch;
++    visibility: hidden;
++    opacity: 0;
++    transform: translateY(-0.75rem);
++    box-shadow: none;
++    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
++  }
++  /* Open */
++  html.pts-beta .show-nav .sidebar-navbar {
++    left: 0;
++    width: 100%;
++    overflow-x: hidden;
++    overflow-y: auto;
++    visibility: visible;
++    opacity: 1;
++    transform: none;
++    box-shadow: none;
++    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
++  }
++
++  /* The list flows with the page so the whole menu scrolls (the old drawer
++     clipped the footer links on short screens) */
++  html.pts-beta .sidebar-navbar .main_nav {
++    position: relative;
++    width: 100%;
++    max-width: 32rem;
++    min-height: 100%;
++    height: auto;
++    margin: 0 auto;
++    padding: 0.5rem 0 calc(1.25rem + env(safe-area-inset-bottom));
++    --nav-inset: 1rem;
++  }
++
++  /* Bigger touch targets */
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button {
++    min-height: 48px;
++    padding: 0.5rem 0.9rem;
++    column-gap: 0.8rem;
++    border-radius: 0.65rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > span,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > span {
++    font-size: 1.05rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a > i,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button > i {
++    width: 1.4rem;
++    font-size: 1.1rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > a:before,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > button:before {
++    top: 24px;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > button {
++    min-height: 44px;
++    padding: 0.4rem 0.75rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a > span {
++    font-size: 0.98rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link.child > a > i {
++    width: 1.15rem;
++    font-size: 0.95rem;
++  }
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapse,
++  html.pts-beta .sidebar-navbar .main_nav li.nav_link > ul.collapsing {
++    margin-left: calc(var(--nav-inset) + 1.5rem);
++    margin-right: var(--nav-inset);
++  }
++
++  /* Logo row as a compact heading */
++  html.pts-beta .show-nav .main_nav .nav_logo {
++    padding: 0.5rem var(--nav-inset) 0 calc(var(--nav-inset) + 0.25rem) !important;
++    margin-bottom: 1.25rem !important;
++  }
++
++  /* Nothing behind the menu is visible, so no dimming layer, and the page
++     underneath does not scroll while the menu is open */
++  html.pts-beta body.show-nav #nav-scrim {
++    display: none;
++  }
++  html.pts-beta body.show-nav {
++    overflow: hidden;
++  }
++
++  /* "PTS Wrapped" pill hangs just below the header and sat on top of the
++     menu's logo row; hide it while the menu is open */
++  html.pts-beta body.show-nav .pts-wrapped-item {
++    display: none !important;
++  }
++}
++@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
++  html.pts-beta .sidebar-navbar,
++  html.pts-beta .show-nav .sidebar-navbar {
++    transform: none;
++    transition: none;
++  }
++}
