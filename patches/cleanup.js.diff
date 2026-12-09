@@ -1,0 +1,51 @@
+--- a/static/js/cleanup.js
++++ b/static/js/cleanup.js
+@@ -10568,3 +10568,48 @@
+   else add();
+ })();
+ /* === end pts-concept6 === */
++
++
++/* === pts-afhint1: action form name fields ===
++   The name-search placeholder ("Enter at least 4 characters of the Habbo
++   name to search, you must select a name to register your response") is
++   much longer than the field, so it was cut off. Keep the first part as the
++   placeholder and show the rest as a hint under the field. The wording is
++   unchanged; it is only split. Styles: .pts-af-hint in cleanup.css. */
++(function () {
++  "use strict";
++
++  function addHints() {
++    var inputs = document.querySelectorAll("input.ui-autocomplete-input[placeholder]");
++    for (var i = 0; i < inputs.length; i++) {
++      var input = inputs[i];
++      if (input.getAttribute("data-pts-afhint")) continue;
++      var m = /^(.+?),\s*(you must .+)$/i.exec(input.getAttribute("placeholder") || "");
++      if (!m) continue;
++      input.setAttribute("data-pts-afhint", "1");
++      input.setAttribute("placeholder", m[1]);
++
++      var text = m[2].charAt(0).toUpperCase() + m[2].slice(1);
++      if (!/[.!?]$/.test(text)) text += ".";
++      var hint = document.createElement("div");
++      hint.className = "form-text pts-af-hint";
++      hint.id = (input.id || "pts-af-field-" + i) + "-hint";
++      hint.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>';
++      var span = document.createElement("span");
++      span.textContent = text;
++      hint.appendChild(span);
++
++      var after = input.closest(".input-group") || input;
++      after.parentNode.insertBefore(hint, after.nextSibling);
++      var described = input.getAttribute("aria-describedby");
++      input.setAttribute("aria-describedby", (described ? described + " " : "") + hint.id);
++    }
++  }
++
++  if (document.readyState === "loading") {
++    document.addEventListener("DOMContentLoaded", addHints);
++  } else {
++    addHints();
++  }
++})();
++/* === end pts-afhint1 === */
