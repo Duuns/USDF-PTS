@@ -1228,24 +1228,6 @@ html.pts-beta .period-select .dropdown-menu .dropdown-item i {
 
 ---
 
-## Not in this change: calendar picker and modals
-
-Neither is styled by `cleanup.css` yet, so both still show their default look:
-
-- **Calendar picker** (date fields on Recommendations and Reinstate). The pages
-  load `datepicker3.css` for it, but that file didn't come along when the pages
-  were saved, so it may be missing on the live site too (worth checking: if it
-  404s there, the calendar is unstyled for everyone). The calendar itself is
-  vanillajs-datepicker (`datepicker-full.min.js`).
-- **Modals** (Bootstrap): on the profile pages (Full Biography, Reach Out /
-  Command Availabilities, Service Time Logs)
-  and the Work Tracker "Show overall standings" windows.
-
-Both are plain markup that `cleanup.css` can style the same way as the rest;
-that can be a follow-up change.
-
----
-
 **Worth mentioning:** on phones (390px), five pages scroll sideways since
 before this change: Discharges, an Action form (ARF), Offices, Position
 records and a profile. Worth a separate look (restyle) to prevent
