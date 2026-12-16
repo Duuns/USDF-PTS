@@ -1,0 +1,138 @@
+diff --git a/static/css/pts-profile-header.css b/static/css/pts-profile-header.css
+index bc6430a..e907b51 100644
+--- a/static/css/pts-profile-header.css
++++ b/static/css/pts-profile-header.css
+@@ -207,3 +207,133 @@ html.pts-beta[data-theme="dress-whites"] #pts-profile > .pf-hero.ph-ready {
+   #pts-profile .ph-ready .ph-office:has(.ph-visit) dt{margin-right:90px!important}
+   #pts-profile .ph-ready .pf-facts .pf-fact .ph-visit{font-size:11px}
+ }
++
++/* ==========================================================================
++   Round 3 additions (proposal 2026-12-16)
++   1. Header highlight: a straight stripe that stays inside the card
++   2. Phone: HCC row spans the card instead of the avatar column
++   3. Service time and Reach out modals in the header style
++   ========================================================================== */
++
++/* 1. The 3px bar was an absolutely placed ::before with nearly square ends,
++   so its corners stuck out past the card's 12px rounded corners. It is now
++   painted as part of the card background: the card's rounded corners clip it,
++   and its lower edge stays a straight line from end to end. */
++#pts-profile > .pf-hero.ph-ready::before{content:none!important}
++/* Extra .ph-ready: the base rule above is html.pts-beta #pts-profile > .pf-hero.ph-ready with !important. */
++html.pts-beta #pts-profile > .pf-hero.ph-ready.ph-ready{
++  border-top-color:transparent!important;
++  background:
++    linear-gradient(90deg,var(--ph-gold),var(--ph-link)) top / 100% 3px no-repeat border-box,
++    var(--ph-surface)!important;
++}
++
++/* 2. Below 515px .pf-id is display:contents, so #pts-hcc-row became a grid
++   item in the 86px avatar column and its text broke into one-letter lines. */
++@container ptsheader (max-width:515px){
++  #pts-profile .ph-ready .pf-id > .pts-hcc-row{grid-column:1/-1;margin-top:6px}
++}
++
++/* 3. Modals. pts-profile-header.js adds .pm-ready to the .modal-content once
++   it has built the new layout; without it the original table stays visible.
++   Colours are the header's own --ph-* values for each theme. */
++html.pts-beta :is(#stLogModal,#COFModal){
++  --ph-ink:#f3f3f6;--ph-dim:#b4bdc8;--ph-rule:#36434a;--ph-surface:#1c2129;--ph-edge:#354c49;--ph-port:#141a20;
++  --ph-gold:#e8cd84;--ph-link:#72ddbc;--ph-warn:#f0a36b;
++}
++html.pts-beta[data-theme="warm"] :is(#stLogModal,#COFModal){
++  --ph-surface:#28242f;--ph-rule:#49414e;--ph-edge:#514a51;--ph-port:#1c1a22;--ph-gold:#f0cf84;--ph-link:#83dbce;--ph-dim:#c2baca}
++html.pts-beta[data-theme="dress-blues"] :is(#stLogModal,#COFModal){
++  --ph-surface:#141f34;--ph-rule:#314157;--ph-edge:#40506a;--ph-port:#101a2b;--ph-dim:#b8c5d9;--ph-gold:#eed08b;--ph-link:#80dcca}
++html.pts-beta[data-theme="plum"] :is(#stLogModal,#COFModal){
++  --ph-surface:#2d2333;--ph-rule:#4e4254;--ph-edge:#5e4e60;--ph-port:#201925;--ph-dim:#cdbed1;--ph-gold:#f7ce82;--ph-link:#efc784}
++html.pts-beta[data-theme="dress-whites"] :is(#stLogModal,#COFModal){
++  --ph-surface:#fff;--ph-rule:#dce3e9;--ph-edge:#c8d5df;--ph-ink:#162c40;--ph-dim:#52677b;--ph-port:#f1f5f8;
++  --ph-gold:#865b0b;--ph-link:#006c59;--ph-warn:#a4510f}
++
++html.pts-beta #stLogModal:has(.pm-ready) .modal-dialog{max-width:620px}
++html.pts-beta #COFModal:has(.pm-ready) .modal-dialog{max-width:480px}
++html.pts-beta :is(#stLogModal,#COFModal) .modal-content.pm-ready{
++  background:var(--ph-surface);color:var(--ph-ink);border:1px solid var(--ph-edge);border-radius:12px;
++  box-shadow:0 24px 60px -20px #000a;font-family:Inter,"Segoe UI",Arial,sans-serif;overflow:hidden;
++}
++html.pts-beta .pm-ready .modal-header{align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--ph-rule);background:none}
++html.pts-beta .pm-ready .modal-title{font:700 22px/1.2 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em;color:var(--ph-ink);margin:0}
++html.pts-beta .pm-ready .btn-close{
++  flex:none;width:32px;height:32px;padding:0;margin:-4px -6px 0 auto;border-radius:8px;opacity:1;
++  background:none;color:var(--ph-dim);display:grid;place-items:center;filter:none;box-shadow:none;
++}
++html.pts-beta .pm-ready .btn-close::before{content:"\f00d";font:900 15px/1 "Font Awesome 6 Free"}
++html.pts-beta .pm-ready .btn-close:hover{background:color-mix(in srgb,var(--ph-dim) 14%,transparent);color:var(--ph-ink)}
++html.pts-beta .pm-ready .btn-close:focus-visible{outline:2px solid var(--ph-link);outline-offset:2px;box-shadow:none}
++html.pts-beta .pm-ready .modal-body{padding:18px 24px 22px}
++html.pts-beta .pm-ready .modal-body > .table-responsive,
++html.pts-beta #stLogModal .pm-ready .modal-footer{display:none!important}
++.pm-ready .pm-kicker{display:block;margin-bottom:5px;font:700 10.8px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.105em;color:var(--ph-dim)}
++.pm-ready .pm-kicker b{color:var(--ph-gold);font-weight:700}
++.pm-ready .pm-caption{margin:0;font:700 10.8px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.105em;color:var(--ph-dim)}
++
++/* Service time */
++.pm-ready .pm-stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;margin:0 0 20px;border:1px solid var(--ph-rule);border-radius:10px;background:var(--ph-port)}
++.pm-ready .pm-stat{padding:13px 16px;min-width:0}
++.pm-ready .pm-stat + .pm-stat{border-left:1px solid var(--ph-rule)}
++.pm-ready .pm-stat dt{font:700 10.3px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ph-dim)}
++.pm-ready .pm-stat dd{margin:5px 0 0;font:600 18px/1.25 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.015em;color:var(--ph-ink);font-variant-numeric:tabular-nums}
++.pm-ready .pm-stat dd small{display:block;margin-top:2px;font:500 12.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim);letter-spacing:0}
++.pm-ready .pm-stat--main dd{color:var(--ph-gold)}
++.pm-ready .pm-section{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px}
++.pm-ready .pm-section span{font-size:12.5px;color:var(--ph-dim)}
++.pm-ready .pm-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ph-rule)}
++.pm-ready .pm-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--ph-rule)}
++.pm-ready .pm-type{justify-self:start;padding:5px 7px;border-radius:5px;font:700 10.5px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;
++  color:var(--ph-link);background:color-mix(in srgb,var(--ph-link) 13%,transparent)}
++.pm-ready .pm-range{font:500 14.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);font-variant-numeric:tabular-nums}
++.pm-ready .pm-range .pm-arrow{color:var(--ph-dim);margin:0 7px}
++.pm-ready .pm-flag{display:block;font-size:12px;color:var(--ph-warn)}
++.pm-ready .pm-days{font:600 14.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
++.pm-ready .pm-days small{margin-left:3px;font-size:12.5px;font-weight:500;color:var(--ph-dim)}
++.pm-ready .pm-row--flag .pm-days{color:var(--ph-warn)}
++.pm-ready .pm-note{margin:16px 0 0;font:500 12.5px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim)}
++.pm-ready .pm-note b{font-weight:600;color:var(--ph-ink)}
++
++/* Reach out / availability */
++.pm-ready .pm-chip{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 9px;border:1px solid var(--ph-rule);border-radius:999px;
++  font:600 12px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim)}
++.pm-ready .pm-chip i{color:var(--ph-gold);font-size:11px}
++.pm-ready .pm-week{list-style:none;margin:0;padding:0}
++.pm-ready .pm-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--ph-rule)}
++.pm-ready .pm-day:first-child,.pm-ready .pm-day.is-today,.pm-ready .pm-day.is-today + .pm-day{border-top-color:transparent}
++.pm-ready .pm-day-name{display:flex;align-items:center;gap:8px;font:600 14.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink)}
++.pm-ready .pm-day-val{font:500 14px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);text-align:right}
++.pm-ready .pm-day-val.is-flex{color:var(--ph-link)}
++.pm-ready .pm-day-val.is-empty{color:var(--ph-dim)}
++/* Today: rounded row; the gold marker is painted into its background, so the
++   rounded corners clip it and its inner edge stays a straight line. */
++.pm-ready .pm-day.is-today{border-radius:8px;
++  background:linear-gradient(var(--ph-gold),var(--ph-gold)) left / 3px 100% no-repeat border-box,
++    color-mix(in srgb,var(--ph-gold) 10%,transparent)}
++.pm-ready .pm-today{padding:3px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--ph-gold) 45%,transparent);
++  font:700 9.8px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ph-gold)}
++.pm-ready .pm-ea{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 14px;border:1px solid var(--ph-rule);border-radius:10px;background:var(--ph-port)}
++.pm-ready .pm-ea-icon{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--ph-gold);background:color-mix(in srgb,var(--ph-gold) 12%,transparent)}
++.pm-ready .pm-ea-text{flex:1;min-width:0}
++.pm-ready .pm-ea-text .pm-caption{display:block;font:500 12.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;text-transform:none;letter-spacing:0}
++.pm-ready .pm-ea-text b{display:block;margin-top:2px;font:600 15px/1.35 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);overflow-wrap:anywhere}
++.pm-ready .pm-ea a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 0 9px 8px;font:600 13px/1 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-link);text-decoration:none}
++.pm-ready .pm-ea a::after{content:"";width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
++.pm-ready .pm-ea a:hover{text-decoration:underline;text-underline-offset:3px}
++.pm-ready .pm-ea a:focus-visible{outline:2px solid var(--ph-link);outline-offset:2px;border-radius:4px}
++
++@media (max-width:575.98px){
++  html.pts-beta :is(#stLogModal,#COFModal):has(.pm-ready) .modal-dialog{margin:12px}
++  html.pts-beta .pm-ready .modal-header{padding:18px 18px 14px}
++  html.pts-beta .pm-ready .modal-title{font-size:20px}
++  html.pts-beta .pm-ready .modal-body{padding:16px 18px 18px}
++  .pm-ready .pm-stats{grid-template-columns:1fr 1fr}
++  .pm-ready .pm-stat--main{grid-column:1/-1;border-bottom:1px solid var(--ph-rule)}
++  .pm-ready .pm-stat--main + .pm-stat{border-left:0}
++  .pm-ready .pm-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
++  .pm-ready .pm-type{grid-area:1/1}
++  .pm-ready .pm-days{grid-area:1/2}
++  .pm-ready .pm-range{grid-column:1/-1;font-size:14px}
++}

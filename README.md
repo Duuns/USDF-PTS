@@ -1,1234 +1,408 @@
-# USDF PTS: tooltips, back-to-top, dropdowns, scrollbars, form hints, login card, footer, OCS History and Work Tracker
-
-A proposed change to the PTS beta UI (`html.pts-beta`). It **only adds code at
-the end** of two files; nothing existing is edited or removed, so it is easy to
-review and easy to roll back. No HTML or PHP changes are needed.
-
-| File | Change |
-|---|---|
-| `static/css/cleanup.css` | 894 lines added at the end (items 1–10) |
-| `static/js/cleanup.js` | 45 lines added at the end (item 5 only) |
-
----
+# USDF PTS round 3: profile header highlight, phone header, Service time and Reach out modals
 
 ## Files
 
 ```
-static/css/cleanup.css                     drop-in replacement (live file + additions)
-static/js/cleanup.js                       drop-in replacement (live file + additions)
-patches/cleanup.css.diff                   the CSS change as a unified diff (pure append)
-patches/cleanup.js.diff                    the JS change as a unified diff (pure append)
-patches/cleanup.unscoped-additions.css     the CSS additions without the html.pts-beta
-                                           scope, for tools/cleanup.unscoped.css
+static/css/pts-profile-header.css          drop-in replacement (live file + additions)
+static/js/pts-profile-header.js            drop-in replacement (live file + additions)
+patches/pts-profile-header.css.diff        the CSS change as a unified diff (pure append)
+patches/pts-profile-header.js.diff         the JS change as a unified diff (pure append)
 docs/screenshots/                          before/after images used below
-previous/                                  the earlier proposal (sidebar, mobile menu)
+previous/                                  the earlier proposals (round 1 and round 2)
 ```
 
 ---
 
 ## Changes
 
-All screenshots use the same saved pages with the default "warm" theme and
-Christmas mode on, at 1400×850 (phones: 390×760; Work Tracker statistics:
-1400×1000). Zoomed-in crops say so in their caption. The only difference between
-the left/top and right/bottom images is `cleanup.css` and `cleanup.js`.
+All screenshots use the saved profile of `s_id=858` (Controllable.), the
+default "warm" theme and Christmas mode on, at 1400×900 (phones: 390×844).
+Corner close-ups are zoomed 4× with Christmas mode off, because the ribbons
+cover the corners. The only difference between BEFORE and AFTER is the two
+files above.
 
-### 1. Tooltips on the snowflake and theme buttons
+### 1. Header highlight stays inside the card
 
-![Tooltips before and after](docs/screenshots/tooltips.png)
+![Header highlight before and after](docs/screenshots/header-highlight.png)
 
-The other header icons show a tooltip on hover; these two didn't. They already
-have a `data-tip`, but the tooltip rule only targets links
-(`.top-nav li.nav-icon a[data-tip]::after`) and these two are `<button>`s. The
-new rule gives them the same tooltip, aligned to the right edge so it stays on
-screen. The snowflake's tooltip also says whether snow is on or off
-(from `aria-pressed`). There's no tooltip while the theme menu is open, and
-none on touch screens.
+The 3px gold-to-teal bar on top of the header is an absolutely placed
+`::before` with `width:100%` and `border-radius:12px 12px 0 0`. On a 3px-tall
+element that radius is squashed to almost nothing, so the bar's ends are nearly
+square and stick out past the card's rounded corners.
+
+It is now painted as part of the card's background, the same way as the round 2
+OCS History band: the card's rounded corners clip it, so it stays inside the
+card, and its lower edge stays a straight line from end to end. Same colours,
+same height.
+
+<details>
+<summary>Full header, before and after</summary>
+
+![Full header before and after](docs/screenshots/header-full.png)
+
+</details>
 
 <details>
 <summary>Code</summary>
 
 ```css
-/* --------------------------------------------------------------------------
-   1. Tooltips on the snowflake and theme buttons
-   The tooltip rule above only covers links (a[data-tip]). These two
-   controls are <button>s, so they had data-tip but no visible tooltip.
-   Same look as the other header tooltips, aligned to the right edge.
-   -------------------------------------------------------------------------- */
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip],
-html.pts-beta .top-nav li.theme-picker button[data-tip] {
-  position: relative;
-}
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip]::after,
-html.pts-beta .top-nav li.theme-picker button[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 0.45rem);
-  right: 0;
-  left: auto;
-  transform: none;
-  z-index: 200;
-  white-space: nowrap;
-  padding: 0.3rem 0.55rem;
-  border-radius: 0.35rem;
-  background: var(--ui-bg-card);
-  color: var(--ui-text-strong);
-  border: 1px solid var(--ui-line-strong);
-  box-shadow: var(--ui-shadow);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-family: inherit;
-  font-style: normal;
-  line-height: 1.2;
-  letter-spacing: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-/* Say whether the snow is on or off */
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip][aria-pressed="true"]::after {
-  content: attr(data-tip) ": on";
-}
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip][aria-pressed="false"]::after {
-  content: attr(data-tip) ": off";
-}
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip]:hover::after,
-html.pts-beta .top-nav li.pts-snow-toggle button[data-tip]:focus-visible::after,
-html.pts-beta .top-nav li.theme-picker button[data-tip]:hover::after,
-html.pts-beta .top-nav li.theme-picker button[data-tip]:focus-visible::after {
-  opacity: 1;
-}
-/* No tooltip while the theme menu is open (it would cover the menu) */
-html.pts-beta .top-nav li.theme-picker button[aria-expanded="true"][data-tip]::after {
-  opacity: 0;
-}
-/* Touch screens: no hover, so no sticky tooltips after a tap */
-@media (hover: none) {
-  html.pts-beta .top-nav li.pts-snow-toggle button[data-tip]::after,
-  html.pts-beta .top-nav li.theme-picker button[data-tip]::after {
-    display: none;
-  }
+/* 1. The 3px bar was an absolutely placed ::before with nearly square ends,
+   so its corners stuck out past the card's 12px rounded corners. It is now
+   painted as part of the card background: the card's rounded corners clip it,
+   and its lower edge stays a straight line from end to end. */
+#pts-profile > .pf-hero.ph-ready::before{content:none!important}
+/* Extra .ph-ready: the base rule above is html.pts-beta #pts-profile > .pf-hero.ph-ready with !important. */
+html.pts-beta #pts-profile > .pf-hero.ph-ready.ph-ready{
+  border-top-color:transparent!important;
+  background:
+    linear-gradient(90deg,var(--ph-gold),var(--ph-link)) top / 100% 3px no-repeat border-box,
+    var(--ph-surface)!important;
 }
 ```
 
 </details>
 
-### 2. Back-to-top button
+### 2. Phone: the HCC line no longer breaks into single letters
 
-![Back-to-top before and after](docs/screenshots/back-to-top.png)
+![Phone header before and after](docs/screenshots/header-phone-hcc.png)
 
-- Same look as the header icon buttons: 44px rounded square, theme surface,
-  thin border, accent colour and a small lift on hover. It was a
-  gold-outlined Bootstrap button.
-- **Only shows once you scroll.** It fades in over the first part of the page
-  and is hidden (and not clickable) at the top. This uses a scroll-driven
-  animation, so no JavaScript is involved. Browsers without it (currently
-  Firefox) show the button all the time, as now.
-- On the form pages it moves up above the reCAPTCHA badge, which it used to
-  overlap.
+Below 515px the header turns `.pf-id` into `display:contents`, so its children
+become grid items. `keepDistinction()` puts `#pts-hcc-row` inside `.pf-id`, and
+with no grid position it lands in the 86px avatar column: "Member of the
+official Habbo Community Council" wraps a couple of letters per line. It now
+spans the full width of the card under the avatar.
 
 <details>
 <summary>Code</summary>
 
 ```css
-/* --------------------------------------------------------------------------
-   2. Back-to-top button
-   Same shape as the header icon buttons (rounded square, theme surface,
-   accent on hover) instead of a gold-outlined Bootstrap button. Where the
-   browser supports scroll-driven animations it fades in once the page is
-   scrolled and stays hidden at the top; elsewhere it is always shown, as now.
-   -------------------------------------------------------------------------- */
-html.pts-beta footer a.back-to-top.btn-dark,
-html.pts-beta a.back-to-top {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 1030;
-  border-radius: 0.6rem;
-  border: 1px solid var(--ui-line-strong);
-  background: var(--ui-bg-raised);
-  color: var(--ui-text-strong);
-  box-shadow: var(--ui-shadow) !important;
-  font-size: 1.05rem;
-  line-height: 1;
-  text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease, translate 0.15s ease;
-}
-html.pts-beta a.back-to-top i {
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 0;
-}
-html.pts-beta footer a.back-to-top.btn-dark:hover,
-html.pts-beta footer a.back-to-top.btn-dark:focus-visible,
-html.pts-beta a.back-to-top:hover,
-html.pts-beta a.back-to-top:focus-visible {
-  background: var(--ui-bg-card);
-  border-color: var(--ui-accent);
-  color: var(--ui-accent);
-  translate: 0 -2px;
-}
-html.pts-beta a.back-to-top:focus-visible {
-  outline: 2px solid var(--ui-focus, var(--ui-accent));
-  outline-offset: 2px;
-}
-html.pts-beta a.back-to-top:active {
-  translate: 0 0;
-  background: var(--ui-accent-dim);
-}
-/* Clear of the reCAPTCHA badge on the form pages */
-html.pts-beta body:has(.grecaptcha-badge) a.back-to-top {
-  bottom: calc(14px + 60px + 0.75rem);
-}
-@supports (animation-timeline: scroll()) {
-  html.pts-beta a.back-to-top {
-    opacity: 0;
-    visibility: hidden;
-    animation: pts-btt-reveal linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 22rem;
-  }
-  @keyframes pts-btt-reveal {
-    0%, 40% { opacity: 0; visibility: hidden; }
-    100% { opacity: 1; visibility: visible; }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html.pts-beta a.back-to-top,
-  html.pts-beta a.back-to-top:hover {
-    transition: none;
-    translate: none;
-  }
+/* 2. Below 515px .pf-id is display:contents, so #pts-hcc-row became a grid
+   item in the 86px avatar column and its text broke into one-letter lines. */
+@container ptsheader (max-width:515px){
+  #pts-profile .ph-ready .pf-id > .pts-hcc-row{grid-column:1/-1;margin-top:6px}
 }
 ```
 
 </details>
 
-### 3. Dropdowns
+### 3. Service time and Reach out modals in the header style
 
-**`<select>` lists.** The closed field was already styled, but the open list was
-the browser's own (white/blue on Windows, system grey elsewhere):
+![Service time modal before and after](docs/screenshots/service-time.png)
 
-![Select list before and after](docs/screenshots/select.png)
+![Reach out modal before and after](docs/screenshots/reach-out.png)
 
-The list now uses the site's menu style: the card surface, a thin border,
-rounded corners, the accent colour on hover, and the selected option in
-accent and bold. Group headings (ranks on the Recommendations/FEAT X forms) are
-small uppercase labels in the theme's gold, so they stand out from the names
-under them, and long headings wrap so the list stays as wide as the field.
+Both modals used the plain Bootstrap table look. They now use the header's
+colours, type and labels, and they follow every theme:
 
-This uses `appearance: base-select` (Chrome and Edge 135+). It's a
-progressive enhancement: the forms and their values behave exactly as before,
-and browsers without it (Firefox, Safari for now) keep their native list.
+![Both modals in every theme](docs/screenshots/modal-themes.png)
 
-**Bootstrap dropdown menus** (homepage "Filter by", etc.) and the name-search
-suggestions get the same surface:
+**Service time** (`#stLogModal`, opened by the (i) next to Service time)
+- Title "Service time" with a small "Service record · name" line above it.
+- The long sentence in the footer becomes three boxes: service time (the same
+  number as the header), off duty (days, weeks, number of logs) and
+  adjustments (reset / filler days). The other numbers from the sentence stay
+  in one line at the bottom.
+- The table becomes a list, newest first, with short dates
+  ("19 Oct 2025 → 2 Nov 2025") and the days on the right.
+- Entries of 0 days or less are shown in orange with "End date is before the
+  start date". This sailor has two (31 Oct → 30 Oct and 31 Oct → 29 Oct); the
+  −1 one is included in the 40-day total.
+- On a phone each entry wraps onto two lines. Before, the table ran off the
+  screen and hid the End Date and # of Days columns.
 
-![Dropdown menu before and after](docs/screenshots/dropdown-menu.png)
+![Service time on a phone](docs/screenshots/service-time-phone.png)
+
+**Reach out** (`#COFModal`, opened by the Reach out button)
+- Title "Availability" with "Reach out · name" above it.
+- The red "All times are listed in Eastern Standard Time (EST)" line becomes a
+  small "All times in EST" label under the title.
+- The days are a simple list; "Flexible" is in the accent colour. Today's day
+  (in US Eastern time) has a "Today" tag and a light rounded background; the
+  gold marker on its left stays inside the rounded corners with a straight edge.
+- "Reach out to their executive assistant" gets its own box at the bottom with
+  the assistant's name and a "View profile ›" link (same link as before).
+
+![Reach out on a phone](docs/screenshots/reach-out-phone.png)
+
+**How it works**
+- The JS reads the tables PTS already rendered. It sends no requests and
+  stores nothing. The original table stays in the page (hidden), and all text
+  is added with `textContent`, never as HTML.
+- The new layout only shows once the JS has added `.pm-ready` to the
+  `.modal-content`. If a table doesn't look as expected (different columns, or
+  the footer numbers are missing), that modal is left exactly as it is today.
+- It runs once on page load and again when a modal opens, in case PTS fills a
+  modal later.
+- Class names start with `pm-`; nothing else on the site uses that prefix.
 
 <details>
-<summary>Code</summary>
+<summary>CSS</summary>
 
 ```css
-/* --------------------------------------------------------------------------
-   3. Dropdowns
-   a) <select> lists. The closed field is already styled; the open list was
-      the browser's own. With `appearance: base-select` (Chrome/Edge 135+)
-      the list is styled like the site's menus. Browsers without it (Firefox,
-      Safari for now) ignore this block and keep the native list.
-   -------------------------------------------------------------------------- */
-@supports (appearance: base-select) {
-  html.pts-beta select:not([multiple]):not([size]),
-  html.pts-beta select:not([multiple]):not([size])::picker(select) {
-    appearance: base-select;
-  }
-  html.pts-beta select:not([multiple]):not([size]) {
-    /* keep the existing chevron (background-image) and drop the default one */
-    align-items: center;
-    cursor: pointer;
-  }
-  html.pts-beta select:not([multiple]):not([size])::picker-icon {
-    display: none;
-  }
-  html.pts-beta select:not([multiple]):not([size]):open {
-    border-color: var(--ui-accent);
-  }
-  html.pts-beta select:not([multiple]):not([size])::picker(select) {
-    /* as wide as the field (long group names wrap instead of widening it) */
-    width: anchor-size(width);
-    min-width: 12rem;
-    margin-block: 0.3rem;
-    padding: 0.3rem;
-    max-height: min(22rem, 60vh);
-    overflow-y: auto;
-    border: 1px solid var(--ui-line-strong);
-    border-radius: var(--ui-radius-sm, 0.5rem);
-    background: var(--ui-bg-card);
-    color: var(--ui-text);
-    box-shadow: var(--ui-shadow);
-    opacity: 0;
-    translate: 0 -0.25rem;
-    transition: opacity 0.14s ease, translate 0.14s ease,
-      overlay 0.14s allow-discrete, display 0.14s allow-discrete;
-  }
-  html.pts-beta select:not([multiple]):not([size]):open::picker(select) {
-    opacity: 1;
-    translate: 0 0;
-  }
-  @starting-style {
-    html.pts-beta select:not([multiple]):not([size]):open::picker(select) {
-      opacity: 0;
-      translate: 0 -0.25rem;
-    }
-  }
-  html.pts-beta select:not([multiple]):not([size]) option {
-    padding: 0.42rem 0.65rem;
-    border-radius: 0.35rem;
-    font-size: 0.92rem;
-    font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none; /* don't inherit the group heading style */
-    color: var(--ui-text);
-    background: transparent;
-    cursor: pointer;
-  }
-  html.pts-beta select:not([multiple]):not([size]) option:hover,
-  html.pts-beta select:not([multiple]):not([size]) option:focus-visible {
-    background: var(--ui-accent-dim);
-    color: var(--ui-text-strong);
-    outline: none;
-  }
-  html.pts-beta select:not([multiple]):not([size]) option:checked {
-    color: var(--ui-accent);
-    font-weight: 600;
-  }
-  /* the selected option is shown in the accent colour instead of a tick,
-     so the options line up with the text in the field */
-  html.pts-beta select:not([multiple]):not([size]) option::checkmark {
-    display: none;
-  }
-  html.pts-beta select:not([multiple]):not([size]) option:disabled {
-    color: var(--ui-text-muted);
-    opacity: 0.6;
-    cursor: default;
-  }
-  /* Group titles in the theme's gold so they stand apart from the options */
-  html.pts-beta select:not([multiple]):not([size]) optgroup {
-    padding-top: 0.35rem;
-    white-space: normal;
-    color: var(--ui-gold);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html.pts-beta select:not([multiple]):not([size])::picker(select) {
-      transition: none;
-    }
-  }
+/* 3. Modals. pts-profile-header.js adds .pm-ready to the .modal-content once
+   it has built the new layout; without it the original table stays visible.
+   Colours are the header's own --ph-* values for each theme. */
+html.pts-beta :is(#stLogModal,#COFModal){
+  --ph-ink:#f3f3f6;--ph-dim:#b4bdc8;--ph-rule:#36434a;--ph-surface:#1c2129;--ph-edge:#354c49;--ph-port:#141a20;
+  --ph-gold:#e8cd84;--ph-link:#72ddbc;--ph-warn:#f0a36b;
 }
+html.pts-beta[data-theme="warm"] :is(#stLogModal,#COFModal){
+  --ph-surface:#28242f;--ph-rule:#49414e;--ph-edge:#514a51;--ph-port:#1c1a22;--ph-gold:#f0cf84;--ph-link:#83dbce;--ph-dim:#c2baca}
+html.pts-beta[data-theme="dress-blues"] :is(#stLogModal,#COFModal){
+  --ph-surface:#141f34;--ph-rule:#314157;--ph-edge:#40506a;--ph-port:#101a2b;--ph-dim:#b8c5d9;--ph-gold:#eed08b;--ph-link:#80dcca}
+html.pts-beta[data-theme="plum"] :is(#stLogModal,#COFModal){
+  --ph-surface:#2d2333;--ph-rule:#4e4254;--ph-edge:#5e4e60;--ph-port:#201925;--ph-dim:#cdbed1;--ph-gold:#f7ce82;--ph-link:#efc784}
+html.pts-beta[data-theme="dress-whites"] :is(#stLogModal,#COFModal){
+  --ph-surface:#fff;--ph-rule:#dce3e9;--ph-edge:#c8d5df;--ph-ink:#162c40;--ph-dim:#52677b;--ph-port:#f1f5f8;
+  --ph-gold:#865b0b;--ph-link:#006c59;--ph-warn:#a4510f}
 
-/* b) Bootstrap dropdown menus (homepage "Filter by", etc.) and the
-      name-search suggestions (jQuery UI autocomplete): same surface. */
-html.pts-beta .dropdown-menu,
-html.pts-beta .ui-autocomplete.ui-menu {
-  padding: 0.3rem;
-  border: 1px solid var(--ui-line-strong);
-  border-radius: var(--ui-radius-sm, 0.5rem);
-  background: var(--ui-bg-card);
-  color: var(--ui-text);
-  box-shadow: var(--ui-shadow);
-  font-size: 0.92rem;
+html.pts-beta #stLogModal:has(.pm-ready) .modal-dialog{max-width:620px}
+html.pts-beta #COFModal:has(.pm-ready) .modal-dialog{max-width:480px}
+html.pts-beta :is(#stLogModal,#COFModal) .modal-content.pm-ready{
+  background:var(--ph-surface);color:var(--ph-ink);border:1px solid var(--ph-edge);border-radius:12px;
+  box-shadow:0 24px 60px -20px #000a;font-family:Inter,"Segoe UI",Arial,sans-serif;overflow:hidden;
 }
-html.pts-beta .ui-autocomplete.ui-menu {
-  max-height: min(18rem, 50vh);
-  overflow-y: auto;
-  overflow-x: hidden;
-  z-index: 1060;
+html.pts-beta .pm-ready .modal-header{align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--ph-rule);background:none}
+html.pts-beta .pm-ready .modal-title{font:700 22px/1.2 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em;color:var(--ph-ink);margin:0}
+html.pts-beta .pm-ready .btn-close{
+  flex:none;width:32px;height:32px;padding:0;margin:-4px -6px 0 auto;border-radius:8px;opacity:1;
+  background:none;color:var(--ph-dim);display:grid;place-items:center;filter:none;box-shadow:none;
 }
-html.pts-beta .dropdown-menu .dropdown-item,
-html.pts-beta .ui-autocomplete .ui-menu-item-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.65rem;
-  border: 0;
-  border-radius: 0.35rem;
-  color: var(--ui-text);
-  background: transparent;
-}
-html.pts-beta .dropdown-menu .dropdown-item:hover,
-html.pts-beta .dropdown-menu .dropdown-item:focus,
-html.pts-beta .ui-autocomplete .ui-menu-item-wrapper:hover,
-html.pts-beta .ui-autocomplete .ui-menu-item-wrapper.ui-state-active {
-  margin: 0;
-  border: 0;
-  background: var(--ui-accent-dim);
-  color: var(--ui-text-strong);
-}
-html.pts-beta .dropdown-menu .dropdown-item.active,
-html.pts-beta .dropdown-menu .dropdown-item:active {
-  background: var(--ui-accent-dim);
-  color: var(--ui-accent);
-}
-html.pts-beta .dropdown-menu .dropdown-divider {
-  height: 0;
-  margin: 0.3rem 0.2rem;
-  border: 0;
-  border-top: 1px solid var(--ui-line-strong);
-  background: none;
-  opacity: 1;
+html.pts-beta .pm-ready .btn-close::before{content:"\f00d";font:900 15px/1 "Font Awesome 6 Free"}
+html.pts-beta .pm-ready .btn-close:hover{background:color-mix(in srgb,var(--ph-dim) 14%,transparent);color:var(--ph-ink)}
+html.pts-beta .pm-ready .btn-close:focus-visible{outline:2px solid var(--ph-link);outline-offset:2px;box-shadow:none}
+html.pts-beta .pm-ready .modal-body{padding:18px 24px 22px}
+html.pts-beta .pm-ready .modal-body > .table-responsive,
+html.pts-beta #stLogModal .pm-ready .modal-footer{display:none!important}
+.pm-ready .pm-kicker{display:block;margin-bottom:5px;font:700 10.8px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.105em;color:var(--ph-dim)}
+.pm-ready .pm-kicker b{color:var(--ph-gold);font-weight:700}
+.pm-ready .pm-caption{margin:0;font:700 10.8px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.105em;color:var(--ph-dim)}
+
+/* Service time */
+.pm-ready .pm-stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;margin:0 0 20px;border:1px solid var(--ph-rule);border-radius:10px;background:var(--ph-port)}
+.pm-ready .pm-stat{padding:13px 16px;min-width:0}
+.pm-ready .pm-stat + .pm-stat{border-left:1px solid var(--ph-rule)}
+.pm-ready .pm-stat dt{font:700 10.3px/1.3 Inter,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ph-dim)}
+.pm-ready .pm-stat dd{margin:5px 0 0;font:600 18px/1.25 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.015em;color:var(--ph-ink);font-variant-numeric:tabular-nums}
+.pm-ready .pm-stat dd small{display:block;margin-top:2px;font:500 12.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim);letter-spacing:0}
+.pm-ready .pm-stat--main dd{color:var(--ph-gold)}
+.pm-ready .pm-section{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px}
+.pm-ready .pm-section span{font-size:12.5px;color:var(--ph-dim)}
+.pm-ready .pm-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ph-rule)}
+.pm-ready .pm-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--ph-rule)}
+.pm-ready .pm-type{justify-self:start;padding:5px 7px;border-radius:5px;font:700 10.5px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ph-link);background:color-mix(in srgb,var(--ph-link) 13%,transparent)}
+.pm-ready .pm-range{font:500 14.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);font-variant-numeric:tabular-nums}
+.pm-ready .pm-range .pm-arrow{color:var(--ph-dim);margin:0 7px}
+.pm-ready .pm-flag{display:block;font-size:12px;color:var(--ph-warn)}
+.pm-ready .pm-days{font:600 14.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pm-ready .pm-days small{margin-left:3px;font-size:12.5px;font-weight:500;color:var(--ph-dim)}
+.pm-ready .pm-row--flag .pm-days{color:var(--ph-warn)}
+.pm-ready .pm-note{margin:16px 0 0;font:500 12.5px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim)}
+.pm-ready .pm-note b{font-weight:600;color:var(--ph-ink)}
+
+/* Reach out / availability */
+.pm-ready .pm-chip{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 9px;border:1px solid var(--ph-rule);border-radius:999px;
+  font:600 12px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-dim)}
+.pm-ready .pm-chip i{color:var(--ph-gold);font-size:11px}
+.pm-ready .pm-week{list-style:none;margin:0;padding:0}
+.pm-ready .pm-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--ph-rule)}
+.pm-ready .pm-day:first-child,.pm-ready .pm-day.is-today,.pm-ready .pm-day.is-today + .pm-day{border-top-color:transparent}
+.pm-ready .pm-day-name{display:flex;align-items:center;gap:8px;font:600 14.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink)}
+.pm-ready .pm-day-val{font:500 14px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);text-align:right}
+.pm-ready .pm-day-val.is-flex{color:var(--ph-link)}
+.pm-ready .pm-day-val.is-empty{color:var(--ph-dim)}
+/* Today: rounded row; the gold marker is painted into its background, so the
+   rounded corners clip it and its inner edge stays a straight line. */
+.pm-ready .pm-day.is-today{border-radius:8px;
+  background:linear-gradient(var(--ph-gold),var(--ph-gold)) left / 3px 100% no-repeat border-box,
+    color-mix(in srgb,var(--ph-gold) 10%,transparent)}
+.pm-ready .pm-today{padding:3px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--ph-gold) 45%,transparent);
+  font:700 9.8px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ph-gold)}
+.pm-ready .pm-ea{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 14px;border:1px solid var(--ph-rule);border-radius:10px;background:var(--ph-port)}
+.pm-ready .pm-ea-icon{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--ph-gold);background:color-mix(in srgb,var(--ph-gold) 12%,transparent)}
+.pm-ready .pm-ea-text{flex:1;min-width:0}
+.pm-ready .pm-ea-text .pm-caption{display:block;font:500 12.5px/1.4 Inter,"Segoe UI",Arial,sans-serif;text-transform:none;letter-spacing:0}
+.pm-ready .pm-ea-text b{display:block;margin-top:2px;font:600 15px/1.35 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-ink);overflow-wrap:anywhere}
+.pm-ready .pm-ea a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 0 9px 8px;font:600 13px/1 Inter,"Segoe UI",Arial,sans-serif;color:var(--ph-link);text-decoration:none}
+.pm-ready .pm-ea a::after{content:"";width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.pm-ready .pm-ea a:hover{text-decoration:underline;text-underline-offset:3px}
+.pm-ready .pm-ea a:focus-visible{outline:2px solid var(--ph-link);outline-offset:2px;border-radius:4px}
+
+@media (max-width:575.98px){
+  html.pts-beta :is(#stLogModal,#COFModal):has(.pm-ready) .modal-dialog{margin:12px}
+  html.pts-beta .pm-ready .modal-header{padding:18px 18px 14px}
+  html.pts-beta .pm-ready .modal-title{font-size:20px}
+  html.pts-beta .pm-ready .modal-body{padding:16px 18px 18px}
+  .pm-ready .pm-stats{grid-template-columns:1fr 1fr}
+  .pm-ready .pm-stat--main{grid-column:1/-1;border-bottom:1px solid var(--ph-rule)}
+  .pm-ready .pm-stat--main + .pm-stat{border-left:0}
+  .pm-ready .pm-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+  .pm-ready .pm-type{grid-area:1/1}
+  .pm-ready .pm-days{grid-area:1/2}
+  .pm-ready .pm-range{grid-column:1/-1;font-size:14px}
 }
 ```
 
 </details>
 
-### 4. Scrollbars
-
-![Scrollbars before and after](docs/screenshots/scrollbars.png)
-
-- **Page scrollbar:** a muted thumb on the page background instead of the
-  light-grey system bar.
-- **Scroll areas inside the page** (profile tables, menus, select lists, text
-  areas): a thin version with a transparent track.
-- Colours come from the theme (`--ui-text-muted`, `--ui-bg`), so every theme
-  matches. The inner rule uses `:where()` (no specificity), so places that hide
-  their scrollbar on purpose (`scrollbar-width: none`) keep doing so.
-- Standard `scrollbar-color`/`scrollbar-width` for Chrome, Edge and Firefox;
-  `::-webkit-scrollbar` rules only for Safari.
-
 <details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   4. Scrollbars
-   Page and inner scroll areas (tables, panels, menus, text areas) use a
-   themed scrollbar (thin inside the page). Standard properties for Chrome/Edge/Firefox; the
-   ::-webkit-scrollbar rules are for Safari, which doesn't support them yet.
-   -------------------------------------------------------------------------- */
-html.pts-beta {
-  --pts-scroll-thumb: color-mix(in srgb, var(--ui-text-muted) 42%, transparent);
-  --pts-scroll-thumb-hover: color-mix(in srgb, var(--ui-accent) 70%, transparent);
-  --pts-scroll-track: var(--ui-bg);
-  scrollbar-color: var(--pts-scroll-thumb) var(--pts-scroll-track);
-}
-/* :where() = no specificity, so any rule that hides a scrollbar on purpose
-   (scrollbar-width: none) still wins. */
-:where(html.pts-beta body *) {
-  scrollbar-width: thin;
-  scrollbar-color: var(--pts-scroll-thumb) transparent;
-}
-@supports not (scrollbar-color: auto) {
-  html.pts-beta ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-  html.pts-beta body *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  html.pts-beta ::-webkit-scrollbar-track {
-    background: var(--pts-scroll-track);
-  }
-  html.pts-beta body *::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  html.pts-beta ::-webkit-scrollbar-thumb {
-    background: var(--pts-scroll-thumb);
-    border: 3px solid transparent;
-    border-radius: 999px;
-    background-clip: padding-box;
-  }
-  html.pts-beta body *::-webkit-scrollbar-thumb {
-    border-width: 2px;
-  }
-  html.pts-beta ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--pts-scroll-thumb-hover);
-  }
-  html.pts-beta ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-}
-```
-
-</details>
-
-### 5. Action forms: "Your Username" and "The Offender"
-
-![Action form fields before and after](docs/screenshots/action-form.png)
-
-The placeholder in these fields is *"Enter at least 4 characters of the Habbo
-name to search, you must select a name to register your response"*, far longer
-than the field, so it was cut off mid-word. A small script now keeps the
-first part as the placeholder and shows the second part as a hint under the
-field. **The wording is unchanged; it's only split.** The hint is also linked
-to the field (`aria-describedby`) so screen readers read it. This applies to
-every name-search field whose placeholder has that ", you must…" part, so the
-other action forms work too.
-
-<details>
-<summary>Code (cleanup.js)</summary>
+<summary>JS</summary>
 
 ```js
-/* === pts-afhint1: action form name fields ===
-   The name-search placeholder ("Enter at least 4 characters of the Habbo
-   name to search, you must select a name to register your response") is
-   much longer than the field, so it was cut off. Keep the first part as the
-   placeholder and show the rest as a hint under the field. The wording is
-   unchanged; it is only split. Styles: .pts-af-hint in cleanup.css. */
+/* Round 3 (proposal 2026-12-16): Service time and Reach out modals in the header style.
+   Reads the tables PTS already rendered; the originals stay in the page (hidden by CSS once
+   .pm-ready is set). No requests or storage. If a table does not look as expected, the modal
+   is left as it is. */
 (function () {
-  "use strict";
+  'use strict';
+  const clean = e => (e?.textContent || '').replace(/\s+/g, ' ').trim();
+  const make = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const shortDate = s => {
+    const m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})$/.exec(s);
+    return m ? `${+m[1]} ${m[2].slice(0, 3)} ${m[3]}` : s;
+  };
+  const int = s => { const n = parseInt(String(s).replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? n : null; };
+  const fmt = n => n.toLocaleString('en-US');
+  const sailorName = () => clean(document.querySelector('#pts-profile .pf-name'));
 
-  function addHints() {
-    var inputs = document.querySelectorAll("input.ui-autocomplete-input[placeholder]");
-    for (var i = 0; i < inputs.length; i++) {
-      var input = inputs[i];
-      if (input.getAttribute("data-pts-afhint")) continue;
-      var m = /^(.+?),\s*(you must .+)$/i.exec(input.getAttribute("placeholder") || "");
-      if (!m) continue;
-      input.setAttribute("data-pts-afhint", "1");
-      input.setAttribute("placeholder", m[1]);
+  function heading(content, kicker, title) {
+    const t = content.querySelector('.modal-title');
+    if (!t) return null;
+    const wrap = make('div', 'pm-head');
+    const k = make('span', 'pm-kicker', kicker);
+    const name = sailorName();
+    if (name) { k.append(' · '); k.append(make('b', '', name)); }
+    t.before(wrap);
+    wrap.append(k, t);
+    t.textContent = title;
+    return wrap;
+  }
 
-      var text = m[2].charAt(0).toUpperCase() + m[2].slice(1);
-      if (!/[.!?]$/.test(text)) text += ".";
-      var hint = document.createElement("div");
-      hint.className = "form-text pts-af-hint";
-      hint.id = (input.id || "pts-af-field-" + i) + "-hint";
-      hint.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>';
-      var span = document.createElement("span");
-      span.textContent = text;
-      hint.appendChild(span);
+  function stat(cls, label, value, sub) {
+    const d = make('div', 'pm-stat' + (cls ? ' ' + cls : ''));
+    const dd = make('dd', '', value);
+    if (sub) dd.append(make('small', '', sub));
+    d.append(make('dt', '', label), dd);
+    return d;
+  }
 
-      var after = input.closest(".input-group") || input;
-      after.parentNode.insertBefore(hint, after.nextSibling);
-      var described = input.getAttribute("aria-describedby");
-      input.setAttribute("aria-describedby", (described ? described + " " : "") + hint.id);
+  function serviceTime(content) {
+    const rows = [...content.querySelectorAll('.modal-body tbody tr')].map(r => [...r.cells].map(clean));
+    const bold = [...content.querySelectorAll('.modal-footer b')].map(b => int(clean(b)));
+    if (!rows.every(r => r.length === 4) || bold.length < 4 || bold.some(n => n === null)) return false;
+    const [off, before, reset, filler] = bold;
+    const weeks = (clean(content.querySelector('.modal-footer')).match(/\((\d+) weeks?\)/) || [])[1];
+    const fact = document.querySelector('#pts-profile .ph-service');
+    const heroSub = (clean(fact?.querySelector('.pf-fact-sub')).match(/[\d,]+\s*days?/) || [])[0];
+    const heroVal = clean(fact?.querySelector('.pf-fact-val'));
+
+    heading(content, 'Service record', 'Service time');
+    const body = content.querySelector('.modal-body');
+    const stats = make('dl', 'pm-stats');
+    stats.append(
+      stat('pm-stat--main', 'Service time', heroSub || fmt(before - off - reset + filler) + ' days', heroVal),
+      stat('', 'Off duty', fmt(off) + ' days', `${weeks || Math.round(off / 7)} weeks · ${rows.length} ${rows.length === 1 ? 'log' : 'logs'}`),
+      stat('', 'Adjustments', `${reset ? '−' + reset : 0} / ${filler ? '+' + filler : 0}`, 'reset / filler days'));
+
+    const section = make('div', 'pm-section');
+    section.append(make('h5', 'pm-caption', 'Leave & absence logs'), make('span', '', rows.length ? 'Newest first' : 'None'));
+    const list = make('ul', 'pm-list');
+    rows.slice().reverse().forEach(([type, start, end, days]) => {
+      const n = int(days);
+      const li = make('li', 'pm-row' + (n !== null && n <= 0 ? ' pm-row--flag' : ''));
+      const range = make('span', 'pm-range', shortDate(start));
+      range.append(make('span', 'pm-arrow', '→'), shortDate(end));
+      if (n !== null && n <= 0) range.append(make('span', 'pm-flag', 'End date is before the start date'));
+      const d = make('span', 'pm-days', n === null ? days : (n < 0 ? '−' + Math.abs(n) : String(n)));
+      if (n !== null) d.append(make('small', '', Math.abs(n) === 1 ? 'day' : 'days'));
+      li.append(make('span', 'pm-type', type), range, d);
+      list.append(li);
+    });
+
+    const note = make('p', 'pm-note');
+    note.append(make('b', '', fmt(before) + ' days'), ' before leave, discharges or R2 · ',
+      make('b', '', String(off)), ' days off duty · reset removed ', make('b', '', String(reset)),
+      ' · filler added ', make('b', '', String(filler)));
+    body.append(stats, section, list, note);
+    return true;
+  }
+
+  function availability(content) {
+    const rows = [...content.querySelectorAll('.modal-body tbody tr')];
+    const days = rows.filter(r => r.cells.length === 2).map(r => [...r.cells].map(clean));
+    if (!days.length) return false;
+    const ea = rows.find(r => r.cells.length === 1)?.querySelector('a[href]');
+    const zone = (clean(content.querySelector('.modal-body .form-text')).match(/\(([A-Z]{2,5})\)/) || [])[1];
+
+    const head = heading(content, 'Reach out', 'Availability');
+    if (head && zone) {
+      const chip = make('span', 'pm-chip');
+      chip.append(make('i', 'fa-regular fa-clock'), `All times in ${zone}`);
+      head.append(chip);
+    }
+    let today = '';
+    try { today = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' }); } catch (e) { /* old browser */ }
+    const week = make('ul', 'pm-week');
+    days.forEach(([day, value]) => {
+      const li = make('li', 'pm-day' + (day === today ? ' is-today' : ''));
+      const name = make('span', 'pm-day-name', day);
+      if (day === today) name.append(make('span', 'pm-today', 'Today'));
+      const v = make('span', 'pm-day-val', value || 'Not set');
+      if (/flexible/i.test(value)) v.classList.add('is-flex');
+      if (!value) v.classList.add('is-empty');
+      li.append(name, v);
+      week.append(li);
+    });
+    const body = content.querySelector('.modal-body');
+    body.append(week);
+    if (ea) {
+      const box = make('div', 'pm-ea');
+      const icon = make('span', 'pm-ea-icon');
+      icon.append(make('i', 'fa-solid fa-user-tie'));
+      const text = make('span', 'pm-ea-text');
+      text.append(make('span', 'pm-caption', 'Reach out to their executive assistant'), make('b', '', clean(ea)));
+      const link = make('a', '', 'View profile');
+      link.href = ea.href;
+      box.append(icon, text, link);
+      body.append(box);
+    }
+    return true;
+  }
+
+  function enhance() {
+    if (!document.querySelector('html.pts-beta #pts-profile')) return;
+    for (const [id, build] of [['stLogModal', serviceTime], ['COFModal', availability]]) {
+      const content = document.querySelector(`#${id} > .modal-dialog > .modal-content`);
+      if (!content || content.dataset.pmTried) continue;
+      content.dataset.pmTried = '1';
+      try { if (build(content)) content.classList.add('pm-ready'); }
+      catch (e) { if (window.console) console.warn('pts-profile-header: modal left as is', e); }
     }
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addHints);
-  } else {
-    addHints();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance, { once: true });
+  else enhance();
+  // In case PTS fills a modal later: try again when one opens.
+  document.addEventListener('show.bs.modal', e => {
+    const c = e.target?.querySelector?.(':scope > .modal-dialog > .modal-content');
+    if (c && !c.classList.contains('pm-ready')) { delete c.dataset.pmTried; enhance(); }
+  });
 })();
-/* === end pts-afhint1 === */
-```
-
-</details>
-
-<details>
-<summary>Code (cleanup.css)</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   5. Action forms: name fields
-   The name-search placeholder ("Enter at least 4 characters of the Habbo
-   name to search, you must select a name to register your response") is
-   far longer than the field. cleanup.js keeps the first part as the
-   placeholder and shows the rest as a hint under the field (.pts-af-hint).
-   -------------------------------------------------------------------------- */
-html.pts-beta .pts-af-hint {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  margin-top: 0.35rem;
-  color: var(--ui-text-muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
-}
-html.pts-beta .pts-af-hint i {
-  color: var(--ui-accent);
-  font-size: 0.75rem;
-}
-html.pts-beta input.ui-autocomplete-input::placeholder {
-  text-overflow: ellipsis;
-}
-@media (max-width: 575.98px) {
-  html.pts-beta input.ui-autocomplete-input::placeholder {
-    font-size: 0.85rem;
-  }
-}
-```
-
-</details>
-
-### 6. Login and Register: a card like the other pages
-
-![Login before and after](docs/screenshots/login.png)
-
-![Register before and after](docs/screenshots/register.png)
-
-The forms sat directly on the background. They're now on the same card as
-other pages (card background, border, radius and shadow from the theme). The
-card is matched by the forms themselves (`form.form-signin`,
-`form[name="new_account"]`), so nothing else is affected.
-
-While doing this: on the light "Dress Whites" theme the **"Admin"/"Register"
-heading was white** (invisible on the light background), and **"Continue with
-passkey" was dark text on a dark button**. Both now use theme colours:
-
-![Login on the light theme, before and after](docs/screenshots/login-light.png)
-
-<details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   6. Login and Register: put the form on a card like the other pages
-   -------------------------------------------------------------------------- */
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form.form-signin),
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form[name="new_account"]) {
-  max-width: 44rem;
-  margin: 1.5rem auto 0.5rem;
-  padding: 1.6rem 2rem 1.5rem;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius);
-  background: var(--ui-bg-card);
-  box-shadow: var(--ui-shadow);
-}
-/* The heading was fixed white, which disappears on the light theme's card */
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form.form-signin) > h1,
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form[name="new_account"]) > h1 {
-  margin-bottom: 0.25rem;
-  color: var(--ui-text-strong);
-}
-/* "Continue with passkey": a secondary button in the theme colours
-   (btn-dark + text-light turned dark-on-dark on the light theme) */
-html.pts-beta form.form-signin [data-passkey-login-button] {
-  border: 1px solid var(--ui-line-strong);
-  background: var(--ui-bg-raised);
-  color: var(--ui-text-strong) !important;
-}
-html.pts-beta form.form-signin [data-passkey-login-button]:hover,
-html.pts-beta form.form-signin [data-passkey-login-button]:focus-visible {
-  border-color: var(--ui-accent);
-  background: var(--ui-accent-dim);
-  color: var(--ui-text-strong) !important;
-}
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form.form-signin) .form-group:last-child,
-html.pts-beta main.results .d-flex.justify-content-center > div:has(> form[name="new_account"]) > form > :last-child {
-  margin-bottom: 0;
-}
-@media (max-width: 575.98px) {
-  html.pts-beta main.results .d-flex.justify-content-center > div:has(> form.form-signin),
-  html.pts-beta main.results .d-flex.justify-content-center > div:has(> form[name="new_account"]) {
-    margin-top: 1rem;
-    padding: 1.25rem 1rem;
-  }
-}
-```
-
-</details>
-
-### 7. Footer
-
-![Footer before and after](docs/screenshots/footer.png)
-
-- A card like the rest of the page: rounded corners, border and shadow, on the
-  same dark surface as the sidebar (`--ui-sidebar`, so it changes with the
-  theme), instead of a flat dark strip.
-- The disclaimer is plain muted text (it was small italic and justified) and a
-  divider sits above the copyright line. The load time keeps its purple colour.
-- The New look/Old PTS switch and the "Test" toggle sit on one row and look
-  alike (the Test button had inline colours that ignored the theme). They are
-  also the same height now:
-
-![New look switch and Test toggle, zoomed in](docs/screenshots/footer-toggles.png)
-
-- The Christmas sleigh keeps its place on the right.
-
-The footer in every theme (they all take their colours from the theme
-variables, so nothing is hard-coded per theme):
-
-![The footer in all five themes](docs/screenshots/themes-footer.png)
-
-**Phones:** the sleigh's space on the right (8.75rem) squeezed the footer text
-into a narrow column, and the New look/Old PTS switch had its labels stacked
-on top of each other. That was a small-screen rule from when the switch
-lived in the top bar, still hiding its labels. Now the text uses the full
-width, the sleigh sits under it, and the switch reads normally:
-
-![Phones before and after: action form, login and footer](docs/screenshots/mobile.png)
-
-<details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   7. Footer
-   A card like the rest of the page: rounded and bordered, on the same dark
-   surface as the sidebar (--ui-sidebar, so it follows the theme).
-   Disclaimer in plain muted text, a divider above the copyright line, and
-   the New look / Test toggles on one row. The load time keeps its own
-   (purple) colour. The Christmas sleigh keeps its
-   room on the right (its padding-right rules above still apply).
-   -------------------------------------------------------------------------- */
-html.pts-beta footer {
-  margin: 1.5rem 0 2rem;
-  padding-top: 1.25rem;
-  padding-bottom: 1.1rem;
-  padding-left: 1.5rem;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius);
-  background: var(--ui-sidebar);
-  box-shadow: var(--ui-shadow);
-  color: var(--ui-text-muted);
-}
-html.pts-beta footer > .container-fluid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 0.75rem;
-  padding: 0;
-}
-html.pts-beta footer > .container-fluid > p:first-child {
-  flex: 1 1 100%;
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.6;
-  color: var(--ui-text-muted);
-}
-html.pts-beta footer > .container-fluid > p:first-child i {
-  font-style: normal;
-}
-html.pts-beta footer > .container-fluid > span.d-flex {
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.35rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--ui-line);
-  font-size: 0.8rem;
-}
-html.pts-beta footer > .container-fluid > span.d-flex p {
-  margin: 0;
-  color: var(--ui-text);
-}
-html.pts-beta footer a:not(.back-to-top) {
-  color: var(--ui-accent);
-  text-decoration: none;
-}
-html.pts-beta footer a:not(.back-to-top):hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-/* The reCAPTCHA badge (Login, Register) has no z-index of its own, so the
-   footer, which comes later in the page, was drawn over it. */
-html.pts-beta .grecaptcha-badge {
-  z-index: 1030 !important;
-}
-/* New look / Old PTS switch and the Test toggle side by side */
-html.pts-beta footer .pts-beta-footer {
-  margin: 0;
-}
-html.pts-beta footer > .container-fluid > div:has(> #pts-concept-test) {
-  margin: 0 !important;
-  text-align: left !important;
-}
-/* Same height as the New look / Old PTS switch next to it: same padding,
-   font size and line height (0.12rem + 0.72rem x 1.2 + 1px border). */
-html.pts-beta footer #pts-concept-test {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.12rem 0.6rem !important;
-  border: 1px solid var(--ui-line-strong) !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--ui-text-muted) !important;
-  font-family: inherit !important;
-  font-size: 0.72rem !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-html.pts-beta footer #pts-concept-test:hover,
-html.pts-beta footer #pts-concept-test:focus-visible {
-  border-color: var(--ui-accent) !important;
-  color: var(--ui-accent) !important;
-}
-html.pts-beta footer #pts-concept-test[aria-pressed="true"] {
-  border-color: var(--ui-accent) !important;
-  background: var(--ui-accent-dim) !important;
-  color: var(--ui-text-strong) !important;
-}
-@media (max-width: 575.98px) {
-  html.pts-beta footer {
-    margin: 1rem 0 1.25rem;
-    padding: 1rem;
-  }
-  html.pts-beta footer > .container-fluid > span.d-flex {
-    flex-direction: column;
-  }
-}
-/* Phones/small tablets: the sleigh's room on the right squeezed the text
-   into a narrow column. Give it room under the text instead. */
-@media (max-width: 767.98px) {
-  html.pts-beta.pts-beta[data-xmas="on"] footer {
-    padding-right: 1rem;
-    padding-bottom: 5.25rem;
-  }
-  html.pts-beta.pts-beta[data-xmas="on"] footer::after {
-    right: auto;
-    left: 1rem;
-    bottom: 0.4rem;
-    width: 4.5rem;
-    height: 4.5rem;
-  }
-  /* The New look / Old PTS switch moved from the top bar to the footer, but
-     the small-screen rule that hides its labels in the top bar still won on
-     `position`, so the labels were stacked on top of each other. Show them
-     normally in the footer. */
-  html.pts-beta footer .pts-beta-toggle .pts-beta-text,
-  html.pts-beta footer .pts-beta-toggle .pts-beta-alt-text,
-  html.pts-beta footer .pts-beta-toggle .pts-beta-sep,
-  html.pts-beta footer .pts-beta-toggle .pts-beta-alt i {
-    position: static !important;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-  }
-}
-```
-
-</details>
-
-### 8. Footer at the bottom of short pages
-
-On pages with little content (Login, Register, some forms) the footer sat
-right under the form, with empty background below it. Now the page is at
-least as tall as the window and the footer sits at the bottom:
-
-![Login page before and after](docs/screenshots/sticky-footer.png)
-
-The reCAPTCHA badge on Login and Register (bottom right) has no stacking
-order of its own, so the footer, which now reaches that corner, was drawn over
-it. The badge now stays on top (rule in item 7).
-
-Long pages are unchanged: on all 24 saved pages that scroll, the footer is
-at exactly the same position as without this rule (checked at 1400px and
-390px). Technically: `html` and `body` become flex columns and `main` takes the
-spare room. Because flex items don't merge their margins, the footer's top
-margin moves to an empty `main::after` block so the gap above the footer stays
-the same as before.
-
-<details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   8. Footer stays at the bottom on short pages
-   On pages with little content (Login, Register) the footer sat right under
-   the form with empty space below it. The page now fills at least the
-   window height and the main area takes up the spare room, so the footer
-   ends up at the bottom. Long pages look the same. html is the flex
-   container so the body's top margin (the header's height, which differs
-   per screen size) is taken into account without hard-coding it.
-   -------------------------------------------------------------------------- */
-html.pts-beta {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-html.pts-beta body#body-pd {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-}
-html.pts-beta body#body-pd > main.results {
-  flex: 1 0 auto;
-}
-/* In a flex column the last block's bottom margin and the footer's top
-   margin no longer merge into one gap, which pushed the footer 16-24px
-   lower on long pages. This empty block takes over the footer's top
-   margin and merges with that last margin the way it did before, so the
-   spacing above the footer stays exactly as it was. */
-html.pts-beta body#body-pd > main.results::after {
-  content: "";
-  display: block;
-  margin-top: 1.5rem;
-}
-html.pts-beta body#body-pd > footer {
-  flex-shrink: 0;
-  margin-top: 0;
-}
-@media (max-width: 575.98px) {
-  html.pts-beta body#body-pd > main.results::after {
-    margin-top: 1rem;
-  }
-}
-```
-
-</details>
-
-### 9. OCS History: straight band on top of the cards
-
-The coloured band at the top of the OCS History header card (and the year
-dividers) was a thick top border on a rounded card, so its ends curved down
-along the corners. It's now a stripe painted at the top of the card: it runs
-into the rounded corners, and its lower edge is one straight line from end to
-end. Same colour and thickness.
-
-![OCS History header before and after](docs/screenshots/ocs-history.png)
-
-<details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   9. OCS History: straight coloured band on top of the cards
-   The band was a thick top border on a rounded card, so its ends curved
-   down along the corners. It's now a 4px stripe painted at the top of the
-   card: it runs into the rounded corners and its lower edge stays a
-   straight line from end to end. Same colour (--ocs-band), same height.
-   -------------------------------------------------------------------------- */
-html.pts-beta .ocs-hero,
-html.pts-beta .ocs-era {
-  border-top-width: 1px;
-  padding-top: calc(var(--pts-ocs-pad-top) + 3px);
-  background:
-    linear-gradient(var(--ocs-band), var(--ocs-band)) top / 100% 4px no-repeat border-box,
-    var(--ocs-card);
-}
-html.pts-beta .ocs-hero { --pts-ocs-pad-top: 1.35rem; }
-html.pts-beta .ocs-era { --pts-ocs-pad-top: 0.7rem; }
-@media (max-width: 767.98px) {
-  html.pts-beta .ocs-hero { --pts-ocs-pad-top: 1rem; }
-}
-```
-
-</details>
-
-### 10. Work Tracker
-
-**Buttons stay solid on hover.** Hovering Points, Lookup or Insert Records made
-the button see-through (an 8% white wash replaced its background). It now
-keeps a solid background with a hint of the accent colour and an accent border:
-
-![Work Tracker buttons, hovering Points, before and after](docs/screenshots/work-tracker-buttons.png)
-
-**Eye buttons.** The "view records" eye in the standings, and the Logs buttons
-in the statistics tables, were thick outlined Bootstrap buttons. They're now
-small solid buttons in the site's style; hover shows the accent:
-
-![Standings eye buttons before and after](docs/screenshots/work-tracker-eye.png)
-
-**Office and Branch Statistics on a card.** The heading, office tabs, totals and
-table were floating on the background. They now sit on one card like the
-standings cards above them: the heading is the card's title, the tabs are one
-segmented bar (the office's own colour stays on the active tab), the totals are
-two small tiles, and the table uses the theme's colours inside a rounded frame.
-Branch Statistics gets the same card.
-
-![Office Statistics before and after](docs/screenshots/work-tracker-stats.png)
-
-**Period picker.** "Current Period" was a large black Bootstrap button next to
-the neutral Work Tracker buttons, and its menu was a two-column grid where the
-running month's lightning icon pushed the label against the edge. The button now
-matches the other Work Tracker buttons (same height, surface and hover, with a
-calendar icon), and the menu is a plain list: one month per row, the selected
-month highlighted, the running month's lightning icon on the right.
-
-![Period picker before and after](docs/screenshots/work-tracker-period.png)
-
-In every theme:
-
-![Office Statistics in all five themes](docs/screenshots/themes-work-tracker.png)
-
-<details>
-<summary>Code</summary>
-
-```css
-/* --------------------------------------------------------------------------
-   10. Work Tracker
-   a) Current Standings / Points / Lookup / Insert Records: on hover the
-      background turned see-through (a 8% white wash replaced the solid
-      surface). It now stays solid and picks up a hint of the accent.
-      Extra .pts-beta classes: the original rule is injected by
-      cleanup.js after this file loads, so it needs a stronger selector.
-   -------------------------------------------------------------------------- */
-html.pts-beta.pts-beta.pts-beta .wt-nav.wt-modes > div > a.btn:not(.is-current):hover,
-html.pts-beta.pts-beta.pts-beta .wt-nav.wt-modes > div > a.btn:not(.is-current):focus-visible {
-  background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-bg-raised)) !important;
-  border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-bg-raised)) !important;
-  color: var(--ui-text-strong) !important;
-}
-
-/* b) The eye ("view records") buttons in the standings, and the Logs
-      buttons in the statistics tables: a small solid icon button in the
-      site's style instead of the thick outlined Bootstrap button. */
-html.pts-beta .wt-std-person a.wt-std-eye.btn,
-html.pts-beta :is(#officeData, #branchData) td a.btn.bil {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  height: 2.1rem;
-  border: 1px solid var(--ui-line-strong);
-  border-radius: var(--ui-radius-sm, 0.5rem);
-  background: var(--ui-bg-card);
-  color: var(--ui-text-muted);
-  box-shadow: none;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  line-height: 1;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-html.pts-beta .wt-std-person a.wt-std-eye.btn {
-  align-self: center;
-  justify-self: end;
-  width: 2.1rem;
-  padding: 0 !important;
-  font-size: 0.9rem !important;
-}
-html.pts-beta :is(#officeData, #branchData) td a.btn.bil {
-  margin: 0 0 0 0.5rem;
-  padding: 0 0.75rem !important;
-  white-space: nowrap;
-}
-html.pts-beta :is(#officeData, #branchData) td a.btn.bil i {
-  font-size: 0.85rem;
-}
-html.pts-beta .wt-std-person a.wt-std-eye.btn:hover,
-html.pts-beta .wt-std-person a.wt-std-eye.btn:focus-visible,
-html.pts-beta :is(#officeData, #branchData) td a.btn.bil:hover,
-html.pts-beta :is(#officeData, #branchData) td a.btn.bil:focus-visible {
-  border-color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 16%, var(--ui-bg-card));
-  color: var(--ui-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  html.pts-beta .wt-std-person a.wt-std-eye.btn,
-  html.pts-beta :is(#officeData, #branchData) td a.btn.bil {
-    transition: none;
-  }
-}
-
-/* c) Office Statistics and Branch Statistics on a card, like the
-      standings cards above them: the heading becomes the card's header and
-      the tabs, totals and table sit inside it. */
-html.pts-beta main.results h2.title-bar:has(+ .standings-table) {
-  display: flex;
-  justify-content: flex-start;
-  margin: 1.5rem 0 0 !important;
-  padding: 0.95rem 1.1rem 0.6rem;
-  border: 1px solid var(--ui-line);
-  border-bottom: 0;
-  border-radius: var(--ui-radius) var(--ui-radius) 0 0;
-  background: var(--ui-bg-raised);
-  color: var(--ui-text-strong);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  text-align: left;
-}
-html.pts-beta h2.title-bar + .standings-table {
-  margin-bottom: 1.5rem !important;
-  padding: 0.4rem 1.1rem 1.1rem;
-  border: 1px solid var(--ui-line);
-  border-top: 0;
-  border-radius: 0 0 var(--ui-radius) var(--ui-radius);
-  background: var(--ui-bg-raised);
-}
-/* Tabs: one segmented bar */
-html.pts-beta .standings-table > ul.nav-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start !important;
-  gap: 0.25rem;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 1rem !important;
-  padding: 0.25rem;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius-sm, 0.5rem);
-  background: var(--ui-bg);
-}
-html.pts-beta .standings-table > ul.nav-pills > .nav-item {
-  margin: 0 !important;
-}
-html.pts-beta .standings-table > ul.nav-pills .nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 0.4rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  box-shadow: none;
-}
-html.pts-beta .standings-table > ul.nav-pills .nav-link:not(.active) {
-  color: var(--ui-text-muted);
-}
-html.pts-beta .standings-table > ul.nav-pills .nav-link:not(.active):hover,
-html.pts-beta .standings-table > ul.nav-pills .nav-link:not(.active):focus-visible {
-  background: var(--ui-bg-card);
-  color: var(--ui-text-strong);
-}
-html.pts-beta .standings-table > ul.nav-pills .nav-link.active {
-  box-shadow: none;
-}
-/* Totals: two small stat tiles */
-html.pts-beta .standings-table .section-stats {
-  flex-wrap: wrap;
-  justify-content: flex-start !important;
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-}
-html.pts-beta .standings-table .section-stats span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0.65rem 1rem;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius-sm, 0.5rem);
-  background: var(--ui-bg-card);
-  color: var(--ui-text);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-/* Table: theme colours, inside a rounded frame */
-html.pts-beta .standings-table :is(#officeData, #branchData) .table-responsive {
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius-sm, 0.5rem);
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table {
-  margin: 0;
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table > :not(caption) > * > * {
-  border-color: var(--ui-line);
-  background-color: var(--ui-bg-card) !important;
-  box-shadow: none;
-  vertical-align: middle;
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table > thead > tr > th {
-  background-color: var(--ui-sidebar) !important;
-  color: var(--ui-text-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table > tbody > tr:last-child > * {
-  border-bottom: 0;
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table > tbody > tr > td.total-points {
-  background-color: color-mix(in srgb, var(--ui-accent) 9%, var(--ui-bg-card)) !important;
-  color: var(--ui-text-strong);
-  font-weight: 600;
-}
-html.pts-beta .standings-table :is(#officeData, #branchData) .table > tbody > tr:hover > * {
-  background-color: color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-card)) !important;
-}
-@media (max-width: 575.98px) {
-  html.pts-beta h2.title-bar + .standings-table {
-    padding: 0.4rem 0.75rem 0.75rem;
-  }
-  html.pts-beta .standings-table .section-stats span {
-    flex: 1 1 100%;
-  }
-}
-
-/* d) Period picker ("Current Period"). It was a large black Bootstrap
-      button next to the neutral Work Tracker buttons, and its menu was a
-      two-column grid where the lightning icon of the running month pushed
-      the label against the edge. Now the button matches the other Work
-      Tracker buttons (with a calendar icon) and the menu is a plain list:
-      one month per row, the running month's lightning icon on the right. */
-html.pts-beta .period-select .dropdown-toggle.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 0.95rem;
-  border: 1px solid var(--ui-line);
-  border-radius: 8px;
-  background: var(--ui-bg-raised);
-  color: var(--ui-text);
-  box-shadow: none;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  line-height: 1;
-}
-html.pts-beta .period-select .dropdown-toggle.btn::before {
-  content: "\f073";
-  font-family: "Font Awesome 6 Free";
-  font-weight: 400;
-  font-size: 0.875rem;
-  color: var(--ui-text-muted);
-}
-html.pts-beta .period-select .dropdown-toggle.btn::after {
-  margin-left: 0.15rem;
-  border-top-color: var(--ui-text-muted);
-  vertical-align: middle;
-}
-html.pts-beta .period-select .dropdown-toggle.btn:hover,
-html.pts-beta .period-select .dropdown-toggle.btn:focus-visible,
-html.pts-beta .period-select .dropdown-toggle.btn.show {
-  border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-bg-raised));
-  background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-bg-raised));
-  color: var(--ui-text-strong);
-}
-html.pts-beta .period-select .dropdown-toggle.btn:focus-visible {
-  outline: 2px solid var(--ui-focus, var(--ui-accent));
-  outline-offset: 2px;
-}
-html.pts-beta .period-select .dropdown-menu {
-  min-width: max(100%, 11rem);
-  margin-top: 0.35rem !important;
-}
-html.pts-beta .period-select .dropdown-menu .section {
-  display: flex !important;
-  flex-direction: column;
-  gap: 2px;
-}
-html.pts-beta .period-select .dropdown-menu .section > li {
-  width: 100%;
-  font-size: 0.875rem !important;
-}
-html.pts-beta .period-select .dropdown-menu .dropdown-item {
-  justify-content: flex-start !important;
-  gap: 0.5rem;
-  padding: 0.5rem 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-html.pts-beta .period-select .dropdown-menu .dropdown-item:not(.active):hover,
-html.pts-beta .period-select .dropdown-menu .dropdown-item:not(.active):focus-visible {
-  background: color-mix(in srgb, var(--ui-text) 8%, var(--ui-bg-card));
-  color: var(--ui-text-strong);
-}
-html.pts-beta .period-select .dropdown-menu .dropdown-item.active {
-  font-weight: 600;
-}
-html.pts-beta .period-select .dropdown-menu .dropdown-item i {
-  order: 2;
-  margin-left: auto;
-  color: var(--ui-gold);
-  font-size: 0.8rem;
-}
 ```
 
 </details>
 
 ---
 
-**Worth mentioning:** on phones (390px), five pages scroll sideways since
-before this change: Discharges, an Action form (ARF), Offices, Position
-records and a profile. Worth a separate look (restyle) to prevent
-sideways scrolling.
+## Checked
+
+- Both modals open from the real buttons and pick up the new layout; the
+  BEFORE page (live files) is unchanged.
+- Themes: warm, dress-blues, slate-emerald, plum, dress-whites.
+- Phone (390px): no sideways scrolling on the profile, with or without a modal open.
+- No JS errors on the page.
