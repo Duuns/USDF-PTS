@@ -1,8 +1,6 @@
-diff --git a/static/css/cleanup.css b/static/css/cleanup.css
-index 80e9927..ba74628 100644
 --- a/static/css/cleanup.css
 +++ b/static/css/cleanup.css
-@@ -7114,3 +7114,51 @@ html.pts-beta body.admin-body .admin-main:empty {
+@@ -7114,3 +7114,236 @@
    opacity: 1;
    visibility: visible;
  }
@@ -53,4 +51,189 @@ index 80e9927..ba74628 100644
 +  html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child {
 +    animation-duration: 2.4s;
 +  }
++}
++
++
++/* ==========================================================================
++   Round 3, items 6 to 10: office cards, Work Tracker log, open dropdown lists, date picker,
++   FEATs list corners. Colours come from the theme variables.
++   ========================================================================== */
++
++/* --- A. Office / council position cards, like the main page roster cards --- */
++html.pts-beta .id-member-col{margin-bottom:1.25rem}
++html.pts-beta .id-member-col .id-badge.id-badge{
++  display:flex;flex-direction:column;flex-wrap:nowrap;height:100%;padding:0;
++  background:var(--ui-bg-card)!important;border:1px solid var(--ui-line-strong);
++  border-radius:10px;box-shadow:none!important;overflow:hidden;text-align:left;
++}
++html.pts-beta .id-member-col .id-badge.id-badge > div{flex:none;padding:0;margin:0}
++html.pts-beta .id-member-col .id-badge .id-body.id-body{
++  padding:14px 16px 12px;margin:0;border-bottom:1px solid var(--ui-line);
++}
++html.pts-beta .id-member-col .id-badge .id-body h5{
++  margin:0 0 4px;font:650 11px/1.3 Inter,Arial,sans-serif;letter-spacing:.08em;
++  text-transform:uppercase;color:var(--ui-gold);
++}
++html.pts-beta .id-member-col .id-badge .id-body h3{
++  margin:0;font:700 15.5px/1.3 Inter,Arial,sans-serif;letter-spacing:-.2px;color:var(--ui-text-strong);
++}
++html.pts-beta .id-member-col .id-badge .id-member-info.id-member-info{
++  flex:1 0 auto;display:flex;align-items:center;gap:13px;padding:13px 16px 14px;
++  background:color-mix(in srgb,var(--ui-bg) 40%,var(--ui-bg-card));
++}
++html.pts-beta .id-member-col .id-badge .id-member-info .id-img{
++  flex:0 0 62px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;
++  background:var(--ui-bg-raised);border:1px solid var(--ui-line-strong);box-shadow:none;
++  display:block;position:relative;overflow:hidden;
++}
++html.pts-beta .id-member-col .id-badge .id-member-info .id-img > a{display:block;height:100%}
++html.pts-beta .id-member-col .id-badge .id-member-info .id-img img{
++  position:absolute;left:50%;top:-9px;width:64px;min-width:0;max-width:none;height:auto;
++  margin:0;transform:translateX(-50%);opacity:1;
++}
++html.pts-beta .id-member-col .id-badge .id-member-info .id-img i{font-size:30px;padding:0;line-height:60px;display:block;text-align:center}
++html.pts-beta .id-member-col .id-badge .id-member-info > span:last-child{
++  display:flex;flex-direction:column-reverse;gap:3px;min-width:0;
++}
++html.pts-beta .id-member-col .id-badge .id-member-info h6{
++  margin:0;font:400 12.5px/1.35 Inter,Arial,sans-serif;letter-spacing:-.1px;color:var(--ui-text-muted);
++}
++html.pts-beta .id-member-col .id-badge .id-member-info strong,
++html.pts-beta .id-member-col .id-badge .id-member-info strong a{
++  font:700 16px/1.25 Inter,Arial,sans-serif;letter-spacing:-.25px;color:var(--ui-gold);text-decoration:none;
++}
++html.pts-beta .id-member-col .id-badge .id-member-info strong a:hover{text-decoration:underline;text-underline-offset:2px}
++html.pts-beta .id-member-col .id-badge:hover{border-color:color-mix(in srgb,var(--ui-gold) 45%,var(--ui-line-strong))}
++
++/* --- B. Work Tracker log table, like the profile lists --- */
++html.pts-beta .user-table{
++  --wl-base:#231f29;--wl-head:#302b36;--wl-hover:#2b2732;--wl-line:#423b49;--wl-rule:#383440;
++  --wl-ink:#f4f2f6;--wl-soft:#beb8c7;
++  border:1px solid var(--wl-line);border-radius:10px;overflow:hidden;background:var(--wl-base);
++}
++html.pts-beta[data-theme="dress-blues"] .user-table{--wl-base:#162338;--wl-head:#233955;--wl-hover:#1c2e48;--wl-line:#374f6b;--wl-rule:#2a405b;--wl-soft:#b4c6d9}
++html.pts-beta[data-theme="slate-emerald"] .user-table{--wl-base:#1b2430;--wl-head:#283644;--wl-hover:#22303e;--wl-line:#384956;--wl-rule:#2e3d4a;--wl-soft:#bac9d3}
++html.pts-beta[data-theme="plum"] .user-table{--wl-base:#291e30;--wl-head:#3b2c44;--wl-hover:#35273c;--wl-line:#51405a;--wl-rule:#42334b;--wl-soft:#cdbdd3}
++html.pts-beta[data-theme="dress-whites"] .user-table{--wl-base:#fff;--wl-head:#edf2f7;--wl-hover:#f2f6fa;--wl-line:#c8d4df;--wl-rule:#e0e6ee;--wl-ink:#1b2e42;--wl-soft:#506379}
++html.pts-beta .user-table .table-responsive{margin:0}
++html.pts-beta .user-table .table{
++  --bs-table-bg:transparent;--bs-table-striped-bg:transparent;--bs-table-hover-bg:transparent;
++  margin:0;background:transparent;color:var(--wl-ink);font:400 13.5px/1.45 Inter,Arial,sans-serif;
++  font-variant-numeric:tabular-nums;border-collapse:collapse;
++}
++html.pts-beta .user-table .table > :is(thead,tbody) > tr > :is(th,td){
++  background:transparent!important;box-shadow:none!important;border:0;
++  padding:11px 14px;vertical-align:middle;
++}
++html.pts-beta .user-table .table > thead > tr > th{
++  background:var(--wl-head)!important;border-bottom:1px solid var(--wl-line);color:var(--wl-soft);
++  font:650 10.5px/17px Inter,Arial,sans-serif;letter-spacing:.065em;text-transform:uppercase;padding-block:10px;
++}
++html.pts-beta .user-table .table > tbody > tr + tr > td{border-top:1px solid var(--wl-rule)}
++html.pts-beta .user-table .table > tbody > tr:hover > td{background:var(--wl-hover)!important}
++html.pts-beta .user-table .table > tbody > tr > td:first-child,
++html.pts-beta .user-table .table > tbody > tr > td:first-child a{color:var(--wl-soft);font-size:12px}
++html.pts-beta .user-table .table > tbody > tr > td.total-points{
++  width:1%;text-align:center;
++}
++html.pts-beta .user-table td.total-points{font:650 14px/1 Inter,Arial,sans-serif;color:var(--wl-ink)}
++html.pts-beta .user-table .table > tbody > tr > td .d-block.font-monospace{font-size:11.5px;color:var(--wl-soft)}
++html.pts-beta .user-table .table > tbody > tr > td .text-muted{color:var(--wl-soft)!important}
++html.pts-beta .user-table .bil{white-space:nowrap}
++/* Dress Whites: the heading above the table was white and the name links a pale teal on a light page. */
++html.pts-beta[data-theme="dress-whites"] main h4.f-m{color:var(--ui-text-strong)}
++html.pts-beta[data-theme="dress-whites"] .user-table .table > tbody > tr > td a:not(.link-unset){color:var(--ui-accent)}
++
++/* --- C. Open dropdown lists (Chrome/Edge 135+; other browsers keep their own list) --- */
++@supports (appearance: base-select) {
++  html.pts-beta :is(select.form-select, #featData .ptx-select select):not([multiple]):not([size]),
++  html.pts-beta :is(select.form-select, #featData .ptx-select select)::picker(select){appearance:base-select}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select)::picker-icon{display:none}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select)::picker(select){
++    margin-block:6px;padding:5px;max-height:min(340px,55vh);min-width:anchor-size(width);width:max-content;max-width:min(420px,calc(100vw - 24px));position-try-fallbacks:flip-inline,flip-block,flip-block flip-inline;overflow-y:auto;overscroll-behavior:contain;
++    background:var(--ui-bg-raised);color:var(--ui-text);border:1px solid var(--ui-line-strong);
++    border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.35);scrollbar-width:thin;
++  }
++  html.pts-beta[data-theme="dress-whites"] :is(select.form-select, #featData .ptx-select select)::picker(select){box-shadow:0 14px 34px rgba(40,32,20,.16)}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) option{
++    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;
++    font:400 13.5px/1.35 Inter,Arial,sans-serif;color:var(--ui-text);background:transparent;white-space:normal;
++  }
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) option::checkmark{order:1;margin-left:auto;color:var(--ui-accent);font-weight:700}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) option:is(:hover,:focus-visible){background:var(--ui-accent-dim);color:var(--ui-text-strong);outline:0}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) option:checked{color:var(--ui-accent);font-weight:600}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) option:disabled{color:var(--ui-text-muted);opacity:.6}
++  html.pts-beta :is(select.form-select, #featData .ptx-select select) optgroup{font:650 10.5px/1.6 Inter,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ui-text-muted);padding:6px 4px 2px}
++}
++
++/* --- D. Date picker (every page that uses it) --- */
++html.pts-beta .datepicker-dropdown{padding-top:6px}
++html.pts-beta .datepicker .datepicker-picker{
++  width:296px;padding:12px;border-radius:12px;background:var(--ui-bg-raised);color:var(--ui-text);
++  border:1px solid var(--ui-line-strong);box-shadow:0 16px 40px rgba(0,0,0,.38);
++  font-family:Inter,Arial,sans-serif;
++}
++html.pts-beta[data-theme="dress-whites"] .datepicker .datepicker-picker{box-shadow:0 16px 40px rgba(40,32,20,.16)}
++html.pts-beta .datepicker .datepicker-header .datepicker-controls{display:flex;align-items:center;gap:6px;padding:0 0 10px}
++html.pts-beta .datepicker .datepicker-controls .btn{
++  height:34px;border:0;border-radius:8px;background:transparent;color:var(--ui-text);
++  font:600 14px/1 Inter,Arial,sans-serif;box-shadow:none;
++}
++html.pts-beta .datepicker .datepicker-header .view-switch{
++  order:-1;flex:1;justify-content:flex-start;text-align:left;padding:0 10px;display:flex;align-items:center;gap:7px;
++  color:var(--ui-text-strong);font-size:15px;letter-spacing:-.2px;
++}
++html.pts-beta .datepicker .datepicker-header .view-switch::after{
++  content:"";width:7px;height:7px;margin-top:-4px;border:solid var(--ui-text-muted);border-width:0 2px 2px 0;transform:rotate(45deg);
++}
++html.pts-beta .datepicker .datepicker-header .view-switch:disabled::after{content:none}
++html.pts-beta .datepicker .datepicker-header :is(.prev-btn,.next-btn){
++  flex:0 0 34px;width:34px;padding:0;font-size:0;position:relative;color:var(--ui-text-muted);
++}
++html.pts-beta .datepicker .datepicker-header :is(.prev-btn,.next-btn)::before{
++  content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
++}
++html.pts-beta .datepicker .datepicker-header .prev-btn::before{transform:translateX(2px) rotate(135deg)}
++html.pts-beta .datepicker .datepicker-header .next-btn::before{transform:translateX(-2px) rotate(-45deg)}
++html.pts-beta .datepicker .datepicker-picker .datepicker-controls .btn:is(:focus,:active,.active):not(:hover){background:transparent!important;color:var(--ui-text-strong);box-shadow:none}
++html.pts-beta .datepicker .datepicker-picker .datepicker-footer .btn:is(:focus,:active):not(:hover){border-color:var(--ui-line-strong)}
++html.pts-beta .datepicker .datepicker-picker .datepicker-footer .today-btn:is(:focus,:active):not(:hover){background:var(--ui-accent-dim)!important;border-color:transparent;color:var(--ui-accent)}
++html.pts-beta .datepicker .datepicker-picker .datepicker-controls .btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
++html.pts-beta .datepicker .datepicker-picker .datepicker-controls .btn:hover:not(:disabled){background:var(--ui-accent-dim)!important;color:var(--ui-text-strong)}
++html.pts-beta .datepicker .datepicker-controls .btn:disabled{opacity:.3}
++html.pts-beta .datepicker .days-of-week{margin-bottom:2px}
++html.pts-beta .datepicker .dow{height:28px;font:650 10.5px/28px Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-text-muted)}
++html.pts-beta .datepicker .datepicker-view{width:100%}
++html.pts-beta .datepicker .datepicker-grid{width:100%;gap:2px 0}
++html.pts-beta .datepicker .datepicker-cell{
++  height:36px;line-height:36px;border-radius:8px;font:500 13.5px/36px Inter,Arial,sans-serif;color:var(--ui-text);
++  font-variant-numeric:tabular-nums;
++}
++html.pts-beta .datepicker .datepicker-view .days .datepicker-cell{flex-basis:calc(100% / 7)}
++html.pts-beta .datepicker .datepicker-view .months .datepicker-cell,
++html.pts-beta .datepicker .datepicker-view .years .datepicker-cell,
++html.pts-beta .datepicker .datepicker-view .decades .datepicker-cell{height:52px;line-height:52px}
++html.pts-beta .datepicker .datepicker-cell:not(.disabled):hover{background:var(--ui-accent-dim);color:var(--ui-text-strong)}
++html.pts-beta .datepicker .datepicker-cell.focused:not(.selected){background:transparent;box-shadow:inset 0 0 0 1.5px var(--ui-line-strong);color:var(--ui-text-strong)}
++html.pts-beta .datepicker .datepicker-cell:is(.prev,.next):not(.selected){color:var(--ui-text-muted);opacity:.5}
++html.pts-beta .datepicker .datepicker-cell.today:not(.selected){background:transparent;color:var(--ui-gold);font-weight:700;position:relative}
++html.pts-beta .datepicker .datepicker-cell.today:not(.selected)::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ui-gold)}
++html.pts-beta .datepicker .datepicker-cell.selected,
++html.pts-beta .datepicker .datepicker-cell.selected:hover{background:var(--ui-btn-bg);color:var(--ui-btn-text);font-weight:700}
++html.pts-beta .datepicker .datepicker-cell.disabled{color:var(--ui-text-muted);opacity:.3;cursor:not-allowed}
++html.pts-beta .datepicker .datepicker-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--ui-line);background:transparent;box-shadow:none}
++html.pts-beta .datepicker .datepicker-footer .datepicker-controls{display:flex;gap:8px;padding:0}
++html.pts-beta .datepicker .datepicker-footer .btn{flex:1;height:34px;font-size:13px;border:1px solid var(--ui-line-strong);margin:0}
++html.pts-beta .datepicker .datepicker-footer .today-btn{background:var(--ui-accent-dim);border-color:transparent;color:var(--ui-accent)}
++html.pts-beta .datepicker .datepicker-footer .clear-btn{color:var(--ui-text-muted)}
++@media (pointer:coarse){
++  html.pts-beta .datepicker .datepicker-picker{width:min(320px,calc(100vw - 24px))}
++  html.pts-beta .datepicker .datepicker-cell{height:40px;line-height:40px}
++  html.pts-beta .datepicker .datepicker-controls .btn{height:40px}
++  html.pts-beta .datepicker .datepicker-header :is(.prev-btn,.next-btn){flex-basis:40px;width:40px}
++}
++
++/* --- E. Profile FEATs & trainings list: round its bottom corners to sit inside the card --- */
++html.pts-beta #pts-profile .pf-card #featData[data-pqs-active]{
++  border-radius:0 0 calc(var(--ui-radius, 11.2px) - 1px) calc(var(--ui-radius, 11.2px) - 1px);
 +}
