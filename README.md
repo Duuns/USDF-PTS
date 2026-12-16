@@ -1,4 +1,4 @@
-# USDF PTS round 3: profile header highlight, phone header, Service time and Reach out modals, click-to-keep tooltips
+# USDF PTS round 3: profile header highlight, phone header, Service time and Reach out modals, click-to-keep tooltips, loading indicator
 
 ## Files
 
@@ -9,6 +9,8 @@ patches/pts-profile-header.css.diff        the CSS change as a unified diff (pur
 patches/pts-profile-header.js.diff         the JS change as a unified diff (pure append)
 static/js/cleanup.js                       drop-in replacement (live file + item 4 edit)
 patches/cleanup.js.diff                    item 4 as a unified diff (small edit, not an append)
+static/css/cleanup.css                     drop-in replacement (live file + item 5 at the end)
+patches/cleanup.css.diff                   item 5 as a unified diff (pure append)
 docs/screenshots/                          before/after images used below
 previous/                                  the earlier proposals (round 1 and round 2)
 ```
@@ -517,6 +519,84 @@ index 1a2a368..30ab8c1 100644
 
 </details>
 
+### 5. A loading indicator that actually turns
+
+![Loading indicator before and after](docs/screenshots/loading.png)
+
+![The new loader turning](docs/screenshots/loading.gif)
+
+Every `loadData()` on the site (profile FEATs and Historical data tabs, Work
+Tracker tables and popups) shows this while it waits:
+
+```html
+<div class="text-center"><i class="fa-solid text-secondary fa-spinner me-1"></i> loading...</div>
+```
+
+The icon has no `fa-spin`, so it never turned, and it sat on one cramped line.
+It is now a thin ring in the theme's accent colour that turns, with "Loading"
+under it, centred in the space the table will fill.
+
+- **CSS only**, added at the end of `cleanup.css`. The PHP / loadData markup
+  stays exactly as it is, and other spinners on the site aren't affected (it
+  only matches that exact markup).
+- Follows every theme; slows down for people with "reduce motion" turned on.
+- The IRDT tab in `cleanup.js` uses the same markup, so it gets it too.
+
+<details>
+<summary>CSS (end of cleanup.css)</summary>
+
+```css
+/* --------------------------------------------------------------------------
+   Round 3 (proposal 2026-12-16): loading indicator
+   The site's loadData() (profile FEATs / Historical data, Work Tracker
+   tables and popups) writes
+     <div class="text-center"><i class="fa-solid text-secondary fa-spinner me-1"></i> loading...</div>
+   The icon has no fa-spin, so it never turned. It is now a thin ring in the
+   theme accent that turns, with "Loading" under it. CSS only; the markup is
+   unchanged and other spinners on the site are not affected.
+   -------------------------------------------------------------------------- */
+html.pts-beta .text-center:has(> i.fa-spinner.text-secondary:first-child) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 140px;
+  padding: 24px 0;
+  font-size: 0; /* hides the lowercase "loading..." text node; ::after shows "Loading" */
+}
+html.pts-beta .text-center:has(> i.fa-spinner.text-secondary:first-child)::after {
+  content: "Loading";
+  font: 500 13px/1.2 Inter, "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ui-text-muted);
+}
+html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 !important;
+  font-size: 0;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--ui-accent) 20%, transparent);
+  border-top-color: var(--ui-accent);
+  animation: pts-load-spin 0.75s linear infinite;
+}
+html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child::before {
+  content: none;
+}
+@keyframes pts-load-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child {
+    animation-duration: 2.4s;
+  }
+}
+```
+
+</details>
+
 ---
 
 ## Checked
@@ -529,4 +609,7 @@ index 1a2a368..30ab8c1 100644
   and over other ribbons, selecting the text, click outside, switching
   ribbons, clicking the same ribbon again, Enter / Escape, scrolling while
   open, and touch tap / tap outside.
+- Item 5: the real `loadData()` on the profile (FEATs) and on the Work Tracker
+  (Overall standings popup), in warm and dress-whites; the ring turns and the
+  "Loading" label shows.
 - No JS errors on the page.

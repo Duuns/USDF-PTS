@@ -1,0 +1,56 @@
+diff --git a/static/css/cleanup.css b/static/css/cleanup.css
+index 80e9927..ba74628 100644
+--- a/static/css/cleanup.css
++++ b/static/css/cleanup.css
+@@ -7114,3 +7114,51 @@ html.pts-beta body.admin-body .admin-main:empty {
+   opacity: 1;
+   visibility: visible;
+ }
++
++/* --------------------------------------------------------------------------
++   Round 3 (proposal 2026-12-16): loading indicator
++   The site's loadData() (profile FEATs / Historical data, Work Tracker
++   tables and popups) writes
++     <div class="text-center"><i class="fa-solid text-secondary fa-spinner me-1"></i> loading...</div>
++   The icon has no fa-spin, so it never turned. It is now a thin ring in the
++   theme accent that turns, with "Loading" under it. CSS only; the markup is
++   unchanged and other spinners on the site are not affected.
++   -------------------------------------------------------------------------- */
++html.pts-beta .text-center:has(> i.fa-spinner.text-secondary:first-child) {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 12px;
++  min-height: 140px;
++  padding: 24px 0;
++  font-size: 0; /* hides the lowercase "loading..." text node; ::after shows "Loading" */
++}
++html.pts-beta .text-center:has(> i.fa-spinner.text-secondary:first-child)::after {
++  content: "Loading";
++  font: 500 13px/1.2 Inter, "Segoe UI", Arial, sans-serif;
++  letter-spacing: 0.02em;
++  color: var(--ui-text-muted);
++}
++html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child {
++  display: block;
++  width: 30px;
++  height: 30px;
++  margin: 0 !important;
++  font-size: 0;
++  border-radius: 50%;
++  border: 3px solid color-mix(in srgb, var(--ui-accent) 20%, transparent);
++  border-top-color: var(--ui-accent);
++  animation: pts-load-spin 0.75s linear infinite;
++}
++html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child::before {
++  content: none;
++}
++@keyframes pts-load-spin {
++  to { transform: rotate(360deg); }
++}
++@media (prefers-reduced-motion: reduce) {
++  html.pts-beta .text-center > i.fa-spinner.text-secondary:first-child {
++    animation-duration: 2.4s;
++  }
++}
