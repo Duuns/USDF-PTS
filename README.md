@@ -1,4 +1,4 @@
-# USDF PTS round 3: profile header highlight, phone header, Service time and Reach out modals
+# USDF PTS round 3: profile header highlight, phone header, Service time and Reach out modals, click-to-keep tooltips
 
 ## Files
 
@@ -7,6 +7,8 @@ static/css/pts-profile-header.css          drop-in replacement (live file + addi
 static/js/pts-profile-header.js            drop-in replacement (live file + additions)
 patches/pts-profile-header.css.diff        the CSS change as a unified diff (pure append)
 patches/pts-profile-header.js.diff         the JS change as a unified diff (pure append)
+static/js/cleanup.js                       drop-in replacement (live file + item 4 edit)
+patches/cleanup.js.diff                    item 4 as a unified diff (small edit, not an append)
 docs/screenshots/                          before/after images used below
 previous/                                  the earlier proposals (round 1 and round 2)
 ```
@@ -18,7 +20,7 @@ previous/                                  the earlier proposals (round 1 and ro
 All screenshots use the saved profile of `s_id=858` (Controllable.), the
 default "warm" theme and Christmas mode on, at 1400×900 (phones: 390×844).
 Corner close-ups are zoomed 4× with Christmas mode off, because the ribbons
-cover the corners. The only difference between BEFORE and AFTER is the two
+cover the corners. The only difference between BEFORE and AFTER is the
 files above.
 
 ### 1. Header highlight stays inside the card
@@ -397,6 +399,124 @@ html.pts-beta #stLogModal .pm-ready .modal-footer{display:none!important}
 
 </details>
 
+### 4. Click a ribbon to keep its tooltip open
+
+![Pinned tooltip before and after](docs/screenshots/pinned-tooltip.png)
+
+Hovering a medal ribbon shows its tooltip, but it closes as soon as the mouse
+moves, so the description can't be selected or copied. Clicking a ribbon only
+gave it a focus outline. The tooltip code in `cleanup.js` already had a
+"pinned" state, but only touch taps used it.
+
+Hovering works exactly as before: the tooltip shows while you hover and closes
+when you move off it or onto another ribbon. The tooltip looks the same. What's new:
+- **Click** a ribbon (or coin, service stripe, profile tag or insignia; anything
+  with these tooltips) and its tooltip stays open. Moving the mouse away, or
+  over other ribbons, doesn't close or change it.
+- The text can be **selected and copied**, and the "Awarded by" name link in
+  the tooltip can be clicked.
+- It closes when you **click anywhere outside it** or press **Escape**.
+- Clicking **another ribbon** keeps that one open instead. Clicking the **same
+  ribbon** again turns it back into a normal hover tooltip.
+- **Keyboard:** Enter or Space on a focused ribbon keeps it open; Escape closes it.
+- **Touch** works as before: tap to open, tap outside to close.
+- A tooltip kept open follows its ribbon when the page scrolls.
+
+The chart tooltips on the Statistics page use separate code and are unchanged.
+
+<details>
+<summary>JS (diff of the tooltip block in cleanup.js)</summary>
+
+```diff
+diff --git a/static/js/cleanup.js b/static/js/cleanup.js
+index 1a2a368..30ab8c1 100644
+--- a/static/js/cleanup.js
++++ b/static/js/cleanup.js
+@@ -5788,6 +5788,8 @@
+       window.addEventListener("scroll", function () {
+         /* Keep a focus tip open when the browser scrolls the host into view. */
+         if (!tipPinned && tipOwner && document.activeElement !== tipOwner) hide();
++        /* Pinned (clicked) tips stay open and follow their icon. */
++        if (tipPinned && tipOwner) position(null, tipOwner);
+       }, true);
+     }
+     return tipEl;
+@@ -5838,6 +5840,13 @@
+     hide();
+   }
+ 
++  /* Click / tap / Enter: keep the tip open until a click outside it (or Escape),
++     so its text can be selected and copied and its links clicked. */
++  function pin(owner, ev, html) {
++    tipPinned = true;
++    show(owner, ev, html);
++  }
++
+   function disarmNativeTip(el) {
+     if (el.getAttribute("title") && !el.getAttribute("data-pd-orig-title")) {
+       el.setAttribute("data-pd-orig-title", el.getAttribute("title"));
+@@ -5879,11 +5888,11 @@
+     function html() { return tipHTML(el, info); }
+     el.addEventListener("pointerenter", function (e) {
+       if (e.pointerType === "touch") return;
+-      tipPinned = false;
++      if (tipPinned) return; /* a clicked tip stays until a click outside it */
+       show(el, e, html());
+     });
+     el.addEventListener("pointermove", function (e) {
+-      if (e.pointerType === "touch") return;
++      if (e.pointerType === "touch" || tipPinned) return;
+       if (tipOwner === el && tipEl && !tipEl.hidden) position(e, el);
+     });
+     el.addEventListener("pointerleave", function (e) {
+@@ -5893,6 +5902,7 @@
+       hide();
+     });
+     el.addEventListener("focus", function (e) {
++      if (tipPinned && tipOwner === el) return;
+       tipPinned = false;
+       show(el, e, html());
+     });
+@@ -5900,17 +5910,33 @@
+       if (!tipPinned && tipOwner === el) hide();
+     });
+     el.addEventListener("pointerup", function (e) {
++      if (e.pointerType === "mouse") {
++        /* Mouse click pins the tip; clicking the same icon again unpins it
++           (it then behaves like a hover tip again). Links still navigate. */
++        if (e.button !== 0) return;
++        if (tipPinned && tipOwner === el) {
++          tipPinned = false;
++          return;
++        }
++        pin(el, e, html());
++        return;
++      }
+       if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+       e.preventDefault();
+       e.stopPropagation();
+       if (tipPinned && tipOwner === el) { unpin(); return; }
+-      tipPinned = true;
+-      show(el, e, html());
++      pin(el, e, html());
+     });
+     el.addEventListener("keydown", function (e) {
+       if (e.key === "Escape" && tipOwner === el) {
+         unpin();
+         el.blur();
++        return;
++      }
++      if ((e.key === "Enter" || e.key === " ") && !(el.closest && el.closest("a[href], button"))) {
++        e.preventDefault();
++        if (tipPinned && tipOwner === el) unpin();
++        else pin(el, null, html());
+       }
+     });
+   }
+```
+
+</details>
+
 ---
 
 ## Checked
@@ -405,4 +525,8 @@ html.pts-beta #stLogModal .pm-ready .modal-footer{display:none!important}
   BEFORE page (live files) is unchanged.
 - Themes: warm, dress-blues, slate-emerald, plum, dress-whites.
 - Phone (390px): no sideways scrolling on the profile, with or without a modal open.
+- Item 4: hovering works exactly as before; click to keep open, moving away
+  and over other ribbons, selecting the text, click outside, switching
+  ribbons, clicking the same ribbon again, Enter / Escape, scrolling while
+  open, and touch tap / tap outside.
 - No JS errors on the page.
